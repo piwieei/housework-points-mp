@@ -1,0 +1,270 @@
+/* 奖励页 */
+
+/* 心愿大卡 */
+.wish-card-large {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+
+.wish-card-large.achievable {
+  border-color: #16A34A;
+  box-shadow: 4px 4px 0 #16A34A;
+}
+
+.wish-card-large-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.wish-card-large-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  border: 2px solid #1A1A1A;
+  background: #FFF7E0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.wish-card-large-info { flex: 1; min-width: 0; }
+
+.wish-card-large-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.wish-card-large-desc {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.65;
+  margin-top: 2px;
+}
+
+.wish-card-large-progress-bar {
+  height: 12px;
+  background: #E5E7EB;
+  border: 2px solid #1A1A1A;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.wish-card-large-progress-fill {
+  height: 100%;
+  background: #FFC93C;
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.wish-card-large-progress-text {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.wish-card-large-have { color: #1A1A1A; }
+.wish-card-large-target { color: #1A1A1A; opacity: 0.6; }
+
+.wish-achieve-btn-large {
+  margin-top: 10px;
+  text-align: center;
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  border-radius: 999px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  color: #1A1A1A;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 10px 0;
+}
+
+/* 兑换中心网格 */
+.reward-list {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.reward-card-large {
+  position: relative;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+}
+
+.reward-card-large.locked {
+  filter: grayscale(0.6);
+  opacity: 0.7;
+}
+
+.reward-card-icon {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 42px;
+  margin-bottom: 8px;
+}
+
+.reward-card-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reward-card-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.6;
+  margin-top: 2px;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.reward-card-price {
+  font-size: 14px;
+  font-weight: 900;
+  color: #E0A800;
+  margin: 6px 0 8px;
+  font-feature-settings: 'tnum';
+}
+
+.btn-redeem-large {
+  text-align: center;
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  color: #1A1A1A;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 0;
+}
+
+.btn-redeem-large.disabled {
+  background: #E5E7EB;
+  color: #9CA3AF;
+  box-shadow: none;
+}
+
+.reward-lock-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+}
+
+/* 已达成心愿 */
+.wish-achieved-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  padding: 10px;
+  margin-bottom: 8px;
+}
+
+.wish-achieved-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: #FFF7E0;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.wish-achieved-info { flex: 1; min-width: 0; }
+
+.wish-achieved-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.wish-achieved-date {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.6;
+  margin-top: 2px;
+}
+
+.wish-achieved-amount {
+  font-size: 14px;
+  font-weight: 900;
+  color: #DC2626;
+  font-feature-settings: 'tnum';
+}
+
+/* 浮动编辑/删除按钮 */
+.wish-card-large { position: relative; }
+
+.wish-card-large-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.icon-btn.small {
+  width: 26px;
+  height: 26px;
+  font-size: 12px;
+}
+
+.icon-btn.danger { background: #FEE2E2; }
+
+.reward-card-large { position: relative; }
+
+.reward-card-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 2;
+}
+
+.reward-lock-badge { z-index: 1; }

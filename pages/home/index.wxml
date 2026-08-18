@@ -1,0 +1,226 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- 成员横向选择栏 -->
+  <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onSelectMember" bind:add="onOpenMemberModal" />
+
+  <!-- 问候语 -->
+  <view class="greeting-section">
+    <view class="greeting-left">
+      <view class="greeting-title">
+        <text>{{greetingPrefix}}</text><text class="greeting-name">{{greetingName}}</text><text>{{greetingSuffix}}</text>
+      </view>
+      <view class="greeting-subtitle">{{greetingSub}}</view>
+    </view>
+    <view class="greeting-right">
+      <view class="greeting-date">{{greetingDate}}</view>
+      <view class="mascot">{{mascot}}</view>
+    </view>
+  </view>
+
+  <!-- 连续打卡条 -->
+  <view wx:if="{{streakShow}}" class="streak-bar {{streakClass}}" hover-class="streak-pressed" bindtap="onToggleCalendar">
+    <text class="streak-arrow {{!calendarExpanded ? 'rotated' : ''}}">▼</text>
+    <text class="streak-flame {{streakFlameClass}}">{{streakFlame}}</text>
+    <text class="streak-text">{{streakText1}}</text>
+    <text wx:if="{{streakText2}}" class="streak-best">{{streakText2}}</text>
+  </view>
+
+  <!-- 打卡日历（默认收起，点击连续打卡条展开） -->
+  <checkin-calendar wx:if="{{calendarExpanded && selectedMemberId}}" member-id="{{selectedMemberId}}" />
+
+  <!-- 概览卡片 -->
+  <view class="overview-cards">
+    <view class="overview-card">
+      <view class="overview-card-label">💰 可用余额</view>
+      <view class="overview-card-value {{balanceClass}}">¥{{balance}}</view>
+      <view class="overview-card-sub">累计 {{totalEarned}} · 罚款 {{totalPenalty}}</view>
+    </view>
+    <view class="overview-card">
+      <view class="overview-card-label">📅 本周收支</view>
+      <view class="overview-card-value earn">+¥{{weekEarned}}</view>
+      <view class="overview-card-sub">{{weekPenaltyText}}</view>
+    </view>
+  </view>
+
+  <!-- 心愿进度 -->
+  <view wx:if="{{wishMode === 'empty'}}" class="wish-home-progress">
+    <view class="wish-home-empty" bindtap="onGotoRewards">{{wishEmptyText}}</view>
+  </view>
+  <view wx:elif="{{wishMode === 'list'}}" class="wish-home-progress">
+    <view class="wish-home-header">
+      <text class="wish-home-title">🌟 心愿进度</text>
+      <text wx:if="{{wishMore}}" class="wish-home-more" bindtap="onGotoRewards">共{{wishTotal}}个 →</text>
+    </view>
+    <view class="wish-home-item {{item.full ? 'full' : ''}}" wx:for="{{wishes}}" wx:key="id">
+      <view class="wish-home-item-left">
+        <view class="wish-home-item-icon">{{item.icon}}</view>
+        <view class="wish-home-item-content">
+          <view class="wish-home-item-name">{{item.name}}</view>
+          <view class="wish-home-progress-bar">
+            <view class="wish-home-progress-fill {{item.full ? 'complete' : ''}}" style="width: {{item.pct}}%"></view>
+          </view>
+        </view>
+      </view>
+      <view class="wish-home-item-right">
+        <view wx:if="{{item.full}}" class="wish-home-achieve-btn" hover-class="btn-pressed" data-wish-id="{{item.id}}" bindtap="onAchieveWish">🎉 达成</view>
+        <view wx:else class="wish-home-balance-wrap">
+          <text class="wish-home-balance">¥{{item.remaining}}</text>
+          <text class="wish-home-amount">/{{item.target}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 快速自定义任务：移至下方"赚与罚"区块之后 -->
+
+  <!-- 基础零花钱（白卡容器：行列表 + 底部领取按钮） -->
+  <view class="section-header basic-section-toggle" bindtap="onToggleBasic">
+    <view class="section-header-title">
+      <text class="collapse-arrow {{basicCollapsed ? 'rotated' : ''}}">▼</text>
+      <text>💵 基础零花钱</text>
+    </view>
+    <view class="section-badge">{{basicBadge}}</view>
+  </view>
+  <view class="basic-allowance-card {{basicCollapsed ? 'collapsed' : ''}}">
+    <view
+      class="basic-task-row {{item.done ? 'done' : ''}}"
+      wx:for="{{basicTasks}}" wx:key="id"
+      data-task-id="{{item.id}}" bindtap="onToggleBasicTask"
+    >
+      <view class="basic-task-check {{item.done ? 'checked' : ''}}">
+        <text wx:if="{{item.done}}" class="basic-task-check-mark">✓</text>
+      </view>
+      <view class="basic-task-emoji-box">{{item.icon}}</view>
+      <view class="basic-task-name">{{item.name}}</view>
+      <view class="basic-task-amount">+¥{{item.amount}}</view>
+    </view>
+    <view wx:if="{{basicTasks.length === 0}}" class="empty-state" style="margin: 6px 0 0">
+      <view class="empty-state-text">暂无基础任务，去「我的」添加吧</view>
+    </view>
+    <!-- 底部领取按钮（三态：未完成/可领/已领） -->
+    <view
+      class="basic-claim-btn {{claimBtnState}}"
+      hover-class="{{claimBtnState === 'active' ? 'btn-pressed' : ''}}"
+      bindtap="onClaimBasic"
+    >{{claimBtnText}}</view>
+  </view>
+
+  <!-- 赚与罚 -->
+  <view class="section-header" style="margin-top:16px">
+    <view class="section-header-title">赚与罚</view>
+    <view class="btn-add" hover-class="btn-pressed" bindtap="onGotoAddTask">＋</view>
+  </view>
+  <view class="earn-penalty-grid">
+    <view class="earn-col">
+      <view class="earn-col-header"><text class="earn-col-icon green">💰</text><text>赚钱花</text></view>
+      <view class="earn-row" wx:for="{{earnTasks}}" wx:key="id" data-task-id="{{item.id}}" bindtap="onEarnTask">
+        <view class="earn-row-icon">{{item.icon}}</view>
+        <view class="earn-row-name">{{item.name}}</view>
+        <view class="earn-row-amount earn">+¥{{item.amount}}</view>
+      </view>
+      <view wx:if="{{earnTasks.length === 0}}" class="earn-empty">还没有赚钱项目</view>
+    </view>
+    <view class="earn-col">
+      <view class="earn-col-header penalty"><text class="earn-col-icon red">🔴</text><text>扣款项</text></view>
+      <view class="earn-row" wx:for="{{penaltyTasks}}" wx:key="id" data-task-id="{{item.id}}" bindtap="onPenaltyTask">
+        <view class="earn-row-icon penalty">{{item.icon}}</view>
+        <view class="earn-row-name">{{item.name}}</view>
+        <view class="earn-row-amount penalty">-¥{{item.amount}}</view>
+      </view>
+      <view wx:if="{{penaltyTasks.length === 0}}" class="earn-empty">还没有扣款项目</view>
+    </view>
+  </view>
+
+  <!-- 今日动态 -->
+  <view class="section-header" style="margin-top:16px"><view class="section-header-title">📋 今日动态</view></view>
+  <view class="today-feed">
+    <view wx:if="{{todayFeed.length === 0}}" class="empty-state">
+      <view class="empty-state-text">今天还没记录\n点击任务卡片快速打卡！</view>
+    </view>
+    <view class="feed-item" wx:for="{{todayFeed}}" wx:key="id">
+      <view class="feed-icon">{{item.icon}}</view>
+      <view class="feed-content">
+        <view class="feed-name">{{item.name}}</view>
+        <view class="feed-time">{{item.time}}</view>
+      </view>
+      <view class="feed-amount {{item.amount >= 0 ? 'earn' : 'penalty'}}">{{item.amountText}}</view>
+    </view>
+  </view>
+
+  <!-- 到账弹窗（基础零花钱） -->
+  <view wx:if="{{claimToast.show}}" class="basic-claim-toast-overlay" catchtouchmove="noop">
+    <view class="basic-claim-toast-card">
+      <view class="basic-claim-toast-title">🎉 今日已完成！</view>
+      <view class="basic-claim-toast-amount">+¥{{claimToast.amount}}</view>
+      <view class="basic-claim-toast-desc">今日基础零花钱已到账</view>
+      <view class="btn btn-primary basic-claim-toast-btn" hover-class="btn-pressed" bindtap="onCloseClaimToast">太棒了！</view>
+    </view>
+  </view>
+
+  <!-- 成就通知 -->
+  <view wx:if="{{achToast.show}}" class="ach-toast-overlay" catchtouchmove="noop">
+    <view class="ach-toast-card">
+      <view class="ach-toast-badge" style="background: {{achToast.color}}22; color: {{achToast.color}}">{{achToast.icon}}</view>
+      <view class="ach-toast-title">🏅 成就解锁！</view>
+      <view class="ach-toast-name" style="color: {{achToast.color}}">{{achToast.name}}</view>
+      <view class="ach-toast-desc">{{achToast.desc}}</view>
+      <view class="btn btn-primary ach-toast-btn" hover-class="btn-pressed" bindtap="onCloseAchToast">知道啦 ✨</view>
+    </view>
+  </view>
+
+  <!-- 撒花 -->
+  <view wx:if="{{confetti.show}}" class="confetti-layer">
+    <text
+      wx:for="{{confetti.pieces}}" wx:key="index"
+      class="confetti-piece"
+      style="left: {{item.left}}%; top: {{item.top}}%; animation-delay: {{item.delay}}s; font-size: {{item.size}}px"
+    >{{item.emoji}}</text>
+  </view>
+
+  <!-- 添加成员弹窗 -->
+  <view wx:if="{{memberModal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseMemberModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">添加成员</view>
+        <view class="modal-close" bindtap="onCloseMemberModal">✕</view>
+      </view>
+      <view class="modal-body">
+        <view class="form-group">
+          <view class="form-label">名字</view>
+          <input class="form-input" placeholder="输入名字" value="{{memberModal.name}}" bindinput="onMemberName" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">头像</view>
+          <view class="emoji-grid">
+            <view
+              class="emoji-cell {{memberModal.avatar === item ? 'sel' : ''}}"
+              wx:for="{{memberEmojis}}" wx:key="index"
+              data-avatar="{{item}}" bindtap="onPickMemberAvatar"
+            >{{item}}</view>
+          </view>
+        </view>
+        <view class="form-group">
+          <view class="form-label">颜色</view>
+          <view class="color-grid">
+            <view
+              class="color-cell {{memberModal.color === item ? 'sel' : ''}}"
+              wx:for="{{memberColors}}" wx:key="index"
+              style="background: {{item}}"
+              data-color="{{item}}" bindtap="onPickMemberColor"
+            ></view>
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveMember">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 添加任务弹窗（首页"赚与罚＋"直接弹窗，不跳转） -->
+  <task-modal show="{{taskModalShow}}" bind:close="onCloseTaskModal" bind:saved="onTaskSaved" />
+
+  <!-- 通用 Toast -->
+  <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+</view>

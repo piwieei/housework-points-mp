@@ -1,0 +1,503 @@
+/* profile-detail 子页：从我的页点击菜单后右滑进入的详情页 */
+/* 复用我的页的管理列表样式类，保证视觉一致 */
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 4px 8px;
+  margin-top: 8px;
+}
+
+.section-header-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.btn-add {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+  flex-shrink: 0;
+}
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 10px 12px;
+}
+
+.item-pressed {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1A1A1A;
+}
+
+.profile-item-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.profile-item-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.profile-item-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-item-meta {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1A1A1A;
+  opacity: 0.6;
+  margin-top: 2px;
+}
+
+.profile-item-meta.earn { color: #16A34A; opacity: 1; }
+.profile-item-meta.penalty { color: #DC2626; opacity: 1; }
+
+.icon-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+.icon-btn.danger { background: #FEE2E2; }
+
+/* 快速添加任务（任务管理） */
+.custom-task-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  padding: 6px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+}
+
+.custom-task-bar .quick-name { flex: 1; min-width: 0; }
+.custom-task-bar .quick-name .form-input { padding: 8px 10px; }
+.custom-task-bar .amount-input-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.custom-task-bar .amount-prefix {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+.custom-task-bar .amount-input {
+  width: 56px;
+  padding: 8px 6px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.btn-add-quick {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #DCFCE7;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.btn-add-quick.penalty { background: #FEE2E2; }
+
+/* 空态提示 */
+.empty-hint {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.5;
+  text-align: center;
+  padding: 12px 0;
+  border: 2px dashed #D1D5DB;
+  border-radius: 12px;
+}
+
+/* 用户反馈卡 */
+.feedback-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 40px 20px;
+  text-align: center;
+  margin-top: 16px;
+}
+.feedback-emoji { font-size: 56px; line-height: 1; margin-bottom: 12px; }
+.feedback-title { font-size: 20px; font-weight: 900; color: #1A1A1A; margin-bottom: 8px; }
+.feedback-text { font-size: 14px; font-weight: 600; color: #1A1A1A; opacity: 0.7; line-height: 1.7; }
+/* ==================== 成员管理（当前用户卡 + 列表） ==================== */
+
+/* 当前用户特殊卡 */
+.pd-current-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: #FFFFFF;
+  border: 3px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 16px;
+  margin-top: 4px;
+  position: relative;
+}
+
+.pd-current-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  font-weight: 900;
+  color: #FFFFFF;
+  flex-shrink: 0;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
+}
+
+.pd-current-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pd-current-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+  margin-bottom: 6px;
+}
+
+.pd-current-tags {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.pd-tag-emoji { font-size: 14px; }
+
+.pd-current-level {
+  background: #DCFCE7;
+  color: #166534;
+  border: 1.5px solid #16A34A;
+  border-radius: 999px;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.pd-current-sep { color: #1A1A1A; opacity: 0.4; }
+
+.pd-current-points { color: #1A1A1A; font-weight: 800; }
+
+.pd-current-status {
+  font-size: 11px;
+  font-weight: 800;
+  color: #16A34A;
+  background: #DCFCE7;
+  border: 1.5px solid #16A34A;
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* 其他成员行 */
+.pd-member-row { padding: 12px; }
+
+.pd-member-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.pd-role-badge {
+  font-size: 10px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 1px 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.pd-role-badge.role-family { background: #F3F4F6; color: #4B5563; border: 1px solid #D1D5DB; }
+.pd-role-badge.role-baby { background: #FEF3C7; color: #92400E; border: 1px solid #FBBF24; }
+.pd-role-badge.role-elder { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
+
+.section-header-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.6;
+  background: #F3F4F6;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+
+/* 底部说明 */
+.pd-tips {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: #FFF7E0;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-top: 16px;
+}
+
+.pd-tips-icon { font-size: 14px; flex-shrink: 0; line-height: 1.2; }
+.pd-tips-text {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A1A1A;
+  line-height: 1.6;
+}
+
+/* 底部全宽添加按钮 */
+.pd-add-btn {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  padding: 14px 0;
+  text-align: center;
+  background: #FFC93C;
+  color: #1A1A1A;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* ==================== 任务管理（搜索 + 两栏 + 打卡） ==================== */
+
+.pd-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 8px 12px;
+  margin-top: 4px;
+  flex-shrink: 0;
+}
+
+.pd-search-clear {
+  font-size: 12px;
+  font-weight: 700;
+  color: #DC2626;
+  flex-shrink: 0;
+}
+
+.pd-search-icon { font-size: 16px; flex-shrink: 0; }
+
+.pd-search-input {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.pd-task-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* 左侧固定分类（不随滚动） */
+.pd-cat-sidebar {
+  width: 92px;
+  background: transparent;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.pd-cat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 10px 4px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  margin-bottom: 8px;
+  text-align: center;
+}
+
+.pd-cat-item.active {
+  background: #FEF2F2;
+  border-color: #DC2626;
+  box-shadow: 2px 2px 0 #DC2626;
+  transform: translate(-1px, -1px);
+}
+
+.pd-cat-icon { font-size: 22px; }
+.pd-cat-name {
+  font-size: 11px;
+  font-weight: 800;
+  color: #1A1A1A;
+  line-height: 1.2;
+}
+
+/* 右侧滚动列表 */
+.pd-task-list-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+
+.pd-cat-section {
+  padding-bottom: 4px;
+}
+
+/* 任务管理整体：占满整屏，底部给吸底按钮预留空间 */
+.pd-task-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding-bottom: 70px; /* 吸底按钮高度 + 边距，确保最后一行不被遮挡 */
+  box-sizing: border-box;
+}
+
+.pd-task-cat-header {
+  padding: 4px 6px 8px;
+}
+
+.pd-task-cat-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.pd-task-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 10px;
+  margin-bottom: 8px; /* 行间距 */
+}
+
+/* 列表最后一行的额外底部间距，确保被吸底按钮遮住之前还有空气 */
+.pd-cat-section .pd-task-row:last-child { margin-bottom: 8px; }
+
+.pd-task-emoji-box {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background: #FEF3C7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.pd-task-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pd-task-name {
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pd-task-amount {
+  font-size: 11px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.pd-task-amount.earn { color: #16A34A; }
+.pd-task-amount.penalty { color: #DC2626; }
+
+.pd-checkin-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #DCFCE7;
+  border: 2px solid #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 900;
+  color: #16A34A;
+  flex-shrink: 0;
+}

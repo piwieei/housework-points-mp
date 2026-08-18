@@ -1,0 +1,88 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- 成员横向选择栏 -->
+  <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onMemberSelect" bind:add="onMemberAdd" />
+
+  <!-- 添加成员弹窗（本页直接弹出） -->
+  <member-modal show="{{memberModalShow}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
+
+  <view class="pill-tabs">
+    <view class="pill-tab {{subTab === 'achievements' ? 'active' : ''}}" data-tab="achievements" bindtap="onTab">🏅 成就墙</view>
+    <view class="pill-tab {{subTab === 'records' ? 'active' : ''}}" data-tab="records" bindtap="onTab">📝 收支记录</view>
+  </view>
+
+  <!-- 成就墙 -->
+  <block wx:if="{{subTab === 'achievements'}}">
+    <view class="ach-stats-bar">
+      <view class="ach-stat">
+        <view class="ach-stat-value orange">{{stats.unlocked}}</view>
+        <view class="ach-stat-label">已解锁</view>
+      </view>
+      <view class="ach-stat-divider"></view>
+      <view class="ach-stat">
+        <view class="ach-stat-value green">{{stats.bestStreak}}</view>
+        <view class="ach-stat-label">最佳打卡</view>
+      </view>
+      <view class="ach-stat-divider"></view>
+      <view class="ach-stat">
+        <view class="ach-stat-value dark">¥{{stats.totalEarned}}</view>
+        <view class="ach-stat-label">累计收入</view>
+      </view>
+    </view>
+
+    <view class="section-header" style="margin-top:14px">
+      <view class="section-header-title">🏆 勋章墙</view>
+      <view class="section-badge">{{collected}}</view>
+    </view>
+    <view class="ach-badge-grid">
+      <view class="ach-badge {{item.unlocked ? 'unlocked' : 'locked'}}" wx:for="{{badges}}" wx:key="id">
+        <view class="ach-badge-ring" style="box-shadow: 4px 4px 0 #1A1A1A, inset 0 0 0 3px #FFFFFF, inset 0 0 0 5px {{item.color}}">
+          <text class="ach-badge-icon">{{item.icon}}</text>
+        </view>
+        <view class="ach-badge-name">{{item.name}}</view>
+        <view wx:if="{{!item.unlocked}}" class="ach-badge-lock">🔒</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 收支记录 -->
+  <block wx:else>
+    <view class="filter-row">
+      <scroll-view scroll-x class="filter-scroll">
+        <view class="filter-pill {{recordFilterMember === '' ? 'active' : ''}}" data-kind="member" data-val="" bindtap="onRecordFilter">全部成员</view>
+        <view class="filter-pill {{recordFilterMember === item.id ? 'active' : ''}}" wx:for="{{members}}" wx:key="id" data-kind="member" data-val="{{item.id}}" bindtap="onRecordFilter">{{item.avatar}} {{item.name}}</view>
+      </scroll-view>
+    </view>
+    <view class="filter-row">
+      <scroll-view scroll-x class="filter-scroll">
+        <view class="filter-pill {{recordFilterType === '' ? 'active' : ''}}" data-kind="type" data-val="" bindtap="onRecordFilter">全部类型</view>
+        <view class="filter-pill {{recordFilterType === 'earn' ? 'active' : ''}}" data-kind="type" data-val="earn" bindtap="onRecordFilter">💰 赚钱</view>
+        <view class="filter-pill {{recordFilterType === 'penalty' ? 'active' : ''}}" data-kind="type" data-val="penalty" bindtap="onRecordFilter">📉 扣款</view>
+        <view class="filter-pill {{recordFilterType === 'redeem' ? 'active' : ''}}" data-kind="type" data-val="redeem" bindtap="onRecordFilter">🎁 兑换</view>
+        <view class="filter-pill {{recordFilterType === 'wish' ? 'active' : ''}}" data-kind="type" data-val="wish" bindtap="onRecordFilter">🌟 心愿</view>
+      </scroll-view>
+    </view>
+    <view wx:if="{{recordDates.length === 0}}" class="empty-state" style="margin-top:10px">
+      <view class="empty-state-text">没有符合条件的记录</view>
+    </view>
+    <view class="record-group" wx:for="{{recordDates}}" wx:key="date" wx:for-item="g">
+      <view class="record-group-header">
+        <text class="record-group-date">{{g.label}}</text>
+        <text class="record-group-summary">{{g.summary}}</text>
+      </view>
+      <view class="record-item" wx:for="{{g.items}}" wx:key="id">
+        <view class="record-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+        <view class="record-content">
+          <view class="record-text">
+            <text class="record-member-name">{{item.memberName}}</text>
+            <text class="record-task-name">{{item.icon}} {{item.name}}</text>
+          </view>
+          <view class="record-note" wx:if="{{item.note}}">"{{item.note}}"</view>
+        </view>
+        <view class="record-amount {{item.type}}">{{item.sign}}¥{{item.amount}}</view>
+        <view class="record-delete" data-id="{{item.id}}" data-source="{{item.source}}" catchtap="onDeleteRecord">✕</view>
+      </view>
+    </view>
+  </block>
+</view>

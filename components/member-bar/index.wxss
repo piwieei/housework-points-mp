@@ -1,0 +1,73 @@
+.member-bar {
+  padding: 4px 0 2px;
+}
+
+.member-bar-scroll {
+  display: flex;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.member-chip {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 14px;
+  flex-shrink: 0;
+}
+
+.member-chip-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  /* 兜底背景（被内联 style 覆盖为 member.color） */
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+
+/* 选中：更大、橙色实色填充、黄色环外框 */
+.member-chip.active .member-chip-avatar {
+  width: 48px;
+  height: 48px;
+  /* !important 覆盖 WXML 内联 style 的 member.color */
+  background: #FF8A3D !important;
+  border: 3px solid #1A1A1A;
+  /* 外黄环 + 硬投影叠加 */
+  box-shadow: 0 0 0 3px #FFC93C, 3px 3px 0 #1A1A1A;
+  transform: translate(-2px, -2px);
+}
+
+.member-chip-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.member-chip-balance {
+  font-size: 11px;
+  font-weight: 800;
+  color: #16A34A;
+}
+
+.member-chip-add {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 2px dashed #1A1A1A;
+  background: rgba(255, 255, 255, 0.6);
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  color: #1A1A1A;
+  flex-shrink: 0;
+}

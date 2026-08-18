@@ -1,0 +1,223 @@
+/* 成就页 */
+
+.ach-stats-bar {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 14px 10px;
+}
+
+.ach-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.ach-stat-value {
+  font-size: 26px;
+  font-weight: 900;
+  font-feature-settings: 'tnum';
+}
+
+.ach-stat-value.orange { color: #FF8A3D; }
+.ach-stat-value.green { color: #16A34A; }
+.ach-stat-value.dark { color: #1A1A1A; }
+
+.ach-stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+.ach-stat-divider {
+  width: 2px;
+  height: 34px;
+  background: #1A1A1A;
+  opacity: 0.15;
+}
+
+/* 勋章墙网格 */
+.ach-badge-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px 8px;
+  background: #FFFFFF; /* 不透明白底 */
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 14px 10px;
+}
+
+.ach-badge {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.ach-badge-ring {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2.5px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ach-badge-icon { font-size: 26px; }
+
+.ach-badge.locked .ach-badge-ring {
+  background: #E5E7EB;
+  border-color: #6B7280;
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.ach-badge-name {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  text-align: center;
+}
+
+.ach-badge.locked .ach-badge-name { color: #6B7280; }
+
+.ach-badge-lock {
+  position: absolute;
+  top: -4px;
+  right: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+}
+
+/* 收支记录 */
+.record-group { margin-bottom: 12px; }
+
+.record-group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2px 4px 6px;
+}
+
+.record-group-date {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.record-group-summary {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.record-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  border: 2px solid #1A1A1A;
+  flex-shrink: 0;
+}
+
+.record-content { flex: 1; min-width: 0; }
+
+.record-text {
+  font-size: 13px;
+  color: #1A1A1A;
+  font-weight: 600;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.record-member-name { font-weight: 900; }
+.record-task-name { opacity: 0.85; }
+
+.record-note {
+  font-size: 10px;
+  color: #1A1A1A;
+  opacity: 0.55;
+  margin-top: 2px;
+}
+
+.record-amount {
+  font-size: 14px;
+  font-weight: 900;
+  flex-shrink: 0;
+  font-feature-settings: 'tnum';
+}
+
+.record-amount.earn { color: #16A34A; }
+.record-amount.penalty { color: #DC2626; }
+.record-amount.redeem { color: #F59E0B; }
+.record-amount.wish { color: #A855F7; }
+
+.record-delete {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  background: #F3F4F6;
+  color: #6B7280;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* 筛选药丸 */
+.filter-row { margin-bottom: 8px; }
+.filter-scroll { white-space: nowrap; }
+
+.filter-pill {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.75);
+  border: 2px solid #1A1A1A;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-right: 8px;
+}
+
+.filter-pill.active {
+  background: #FFC93C;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}

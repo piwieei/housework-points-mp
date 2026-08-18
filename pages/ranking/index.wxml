@@ -1,0 +1,78 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- 成员横向选择栏 -->
+  <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onMemberSelect" bind:add="onMemberAdd" />
+
+  <!-- 添加成员弹窗（本页直接弹出） -->
+  <member-modal show="{{memberModalShow}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
+
+  <view class="pill-tabs">
+    <view class="pill-tab {{subTab === 'ranking' ? 'active' : ''}}" data-tab="ranking" bindtap="onTab">排行榜</view>
+    <view class="pill-tab {{subTab === 'income' ? 'active' : ''}}" data-tab="income" bindtap="onTab">收入</view>
+  </view>
+
+  <!-- 排行榜 -->
+  <block wx:if="{{subTab === 'ranking'}}">
+    <view wx:if="{{rankList.length === 0}}" class="empty-state">
+      <view class="empty-state-text">还没有成员</view>
+    </view>
+    <view class="ranking-card {{item.isFirst ? 'rank-1' : ''}}" wx:for="{{rankList}}" wx:key="id">
+      <view class="ranking-rank-badge {{item.isFirst ? 'gold' : ''}}">{{item.rank}}</view>
+      <view class="ranking-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+      <view class="ranking-info">
+        <view class="ranking-name">{{item.name}}</view>
+        <view class="ranking-week-row">
+          <text class="ranking-delta">+¥{{item.weekEarned}}</text>
+          <text class="ranking-week-label">本周</text>
+        </view>
+      </view>
+      <view class="ranking-amount">
+        <view class="ranking-amount-value">¥{{item.balance}}</view>
+        <view class="ranking-amount-label">结余</view>
+      </view>
+      <view wx:if="{{item.isFirst}}" class="ranking-crown">👑</view>
+    </view>
+  </block>
+
+  <!-- 收入 -->
+  <block wx:else>
+    <view class="income-period-tabs">
+      <view class="income-period-tab {{period === 'week' ? 'active' : ''}}" data-period="week" bindtap="onPeriod">📅 本周</view>
+      <view class="income-period-tab {{period === 'month' ? 'active' : ''}}" data-period="month" bindtap="onPeriod">📆 本月</view>
+      <view class="income-period-tab {{period === 'year' ? 'active' : ''}}" data-period="year" bindtap="onPeriod">📊 本年</view>
+    </view>
+
+    <view class="income-summary">
+      <view class="income-summary-item">
+        <view class="income-summary-value earn">+¥{{income.totalEarned}}</view>
+        <view class="income-summary-label">总收入</view>
+      </view>
+      <view class="income-summary-item">
+        <view class="income-summary-value penalty">-¥{{income.totalSpent}}</view>
+        <view class="income-summary-label">总支出</view>
+      </view>
+      <view class="income-summary-item">
+        <view class="income-summary-value dark">¥{{income.netIncome}}</view>
+        <view class="income-summary-label">净收入</view>
+      </view>
+    </view>
+
+    <view class="section-header" style="margin-top:12px"><view class="section-header-title">成员收入</view></view>
+    <view class="income-member-row" wx:for="{{income.memberStats}}" wx:key="id">
+      <view class="income-member-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+      <view class="income-member-name">{{item.name}}</view>
+      <view class="income-member-num earn">+¥{{item.earned.toFixed(1)}}</view>
+      <view class="income-member-num penalty" wx:if="{{item.penalty > 0}}">-¥{{item.penalty.toFixed(1)}}</view>
+      <view class="income-member-balance">¥{{item.balance.toFixed(1)}}</view>
+    </view>
+
+    <view class="section-header" style="margin-top:12px"><view class="section-header-title">任务排行</view></view>
+    <view class="income-task-row" wx:for="{{income.taskStats}}" wx:key="id">
+      <view class="income-task-icon">{{item.icon}}</view>
+      <view class="income-task-name">{{item.name}}</view>
+      <view class="income-task-count">{{item.count}}次</view>
+      <view class="income-task-amount {{item.totalAmount >= 0 ? 'earn' : 'penalty'}}">{{item.totalAmount >= 0 ? '+' : '-'}}¥{{item.absAmount}}</view>
+    </view>
+  </block>
+</view>

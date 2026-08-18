@@ -1,0 +1,145 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- 成员横向选择栏 -->
+  <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onMemberSelect" bind:add="onAddMember" />
+
+  <!-- ==================== 个人资料卡 ==================== -->
+  <view class="pf-card pf-profile">
+    <view class="pf-profile-top">
+      <view class="pf-avatar" style="background: {{profile.color}}">{{profile.avatar}}</view>
+      <view class="pf-profile-info">
+        <view class="pf-name-row">
+          <text class="pf-name">{{profile.name}}</text>
+          <text class="pf-level-badge">{{profile.levelBadge}}</text>
+        </view>
+        <view class="pf-balance-row">
+          <text class="pf-balance">{{profile.balance}}</text>
+          <text class="pf-balance-label">积分</text>
+        </view>
+      </view>
+    </view>
+    <!-- 等级进度条 -->
+    <view class="pf-level-bar">
+      <view class="pf-level-track">
+        <view class="pf-level-fill" style="width: {{profile.levelProgress}}%"></view>
+      </view>
+      <view class="pf-level-text">{{profile.levelText}}</view>
+    </view>
+  </view>
+
+  <!-- ==================== 三栏数据 ==================== -->
+  <view class="pf-card pf-stats">
+    <view class="pf-stat">
+      <view class="pf-stat-num">{{stats.weekCheckin}}</view>
+      <view class="pf-stat-label">本周打卡</view>
+    </view>
+    <view class="pf-stat-divider"></view>
+    <view class="pf-stat">
+      <view class="pf-stat-num">{{stats.streak}}</view>
+      <view class="pf-stat-label">连续天数</view>
+    </view>
+    <view class="pf-stat-divider"></view>
+    <view class="pf-stat">
+      <view class="pf-stat-num">{{stats.rank}}</view>
+      <view class="pf-stat-label">家庭排名</view>
+    </view>
+  </view>
+
+  <!-- ==================== 菜单入口 ==================== -->
+  <view class="pf-card pf-menu">
+
+    <!-- 家庭成员 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="members" bindtap="onGoDetail">
+      <text class="pf-menu-icon">👥</text>
+      <text class="pf-menu-label">家庭成员</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 任务管理 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="tasks" bindtap="onGoDetail">
+      <text class="pf-menu-icon">⚙️</text>
+      <text class="pf-menu-label">任务管理</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 基础零花钱任务 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="basic" bindtap="onGoDetail">
+      <text class="pf-menu-icon">💵</text>
+      <text class="pf-menu-label">基础零花钱任务</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 奖励设置 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="rewards" bindtap="onGoDetail">
+      <text class="pf-menu-icon">🎁</text>
+      <text class="pf-menu-label">奖励设置</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 设置 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="settings" bindtap="onGoDetail">
+      <text class="pf-menu-icon">⚙️</text>
+      <text class="pf-menu-label">设置</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 用户反馈 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="feedback" bindtap="onGoDetail">
+      <text class="pf-menu-icon">💬</text>
+      <text class="pf-menu-label">用户反馈</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 底部链接 -->
+  <view class="pf-footer-links">《用户协议》 | 《隐私政策》</view>
+
+  <!-- 通用表单弹窗 -->
+  <view wx:if="{{modal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">{{modal.title}}</view>
+        <view class="modal-close" bindtap="onCloseModal">✕</view>
+      </view>
+      <view class="modal-body">
+        <view class="form-group">
+          <view class="form-label">名字</view>
+          <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
+        </view>
+        <view wx:if="{{modal.withAmount}}" class="form-group">
+          <view class="form-label">{{modal.amountLabel || '金额'}}（元）</view>
+          <input class="form-input" type="digit" placeholder="如 1.5" value="{{modal.amount}}" bindinput="onModalAmount" />
+        </view>
+        <view wx:if="{{modal.withType}}" class="form-group">
+          <view class="form-label">类型</view>
+          <view class="type-picker">
+            <view class="type-option {{modal.type === 'earn' ? 'sel' : ''}}" data-type="earn" bindtap="onModalType">💰 赚钱</view>
+            <view class="type-option {{modal.type === 'penalty' ? 'sel' : ''}}" data-type="penalty" bindtap="onModalType">🔴 扣款</view>
+          </view>
+        </view>
+        <view wx:if="{{modal.withDesc}}" class="form-group">
+          <view class="form-label">描述（可选）</view>
+          <input class="form-input" placeholder="补充说明" value="{{modal.desc}}" bindinput="onModalDesc" />
+        </view>
+        <view wx:if="{{modal.withIcon}}" class="form-group">
+          <view class="form-label">图标</view>
+          <view class="emoji-grid">
+            <view class="emoji-cell {{modal.icon === item ? 'sel' : ''}}" wx:for="{{modal.emojis}}" wx:key="index" data-icon="{{item}}" bindtap="onModalIcon">{{item}}</view>
+          </view>
+        </view>
+        <view wx:if="{{modal.withColor}}" class="form-group">
+          <view class="form-label">颜色</view>
+          <view class="color-grid">
+            <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+</view>

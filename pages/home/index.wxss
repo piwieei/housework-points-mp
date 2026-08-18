@@ -1,0 +1,739 @@
+/* ==================== 首页 ==================== */
+
+/* 问候语（融入蓝底） */
+.greeting-section {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 4px 4px;
+}
+
+.greeting-title {
+  font-size: 26px;
+  font-weight: 900;
+  color: #1A1A1A;
+  line-height: 1.3;
+}
+
+.greeting-name {
+  color: #FFC93C;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
+}
+
+.greeting-subtitle {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.85;
+  margin-top: 4px;
+}
+
+.greeting-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.greeting-date {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+  background: rgba(255, 255, 255, 0.6);
+  border: 2px solid #1A1A1A;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+.mascot {
+  font-size: 32px;
+  line-height: 1.2;
+}
+
+/* 连续打卡条 */
+.streak-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  margin: 10px 0 4px;
+  font-size: 16px; /* 与「基础零花钱」section-header 标题一致 */
+  font-weight: 800;
+  color: #1A1A1A;
+  border: 2px solid #1A1A1A;
+  box-shadow: 4px 4px 0 #1A1A1A;
+}
+
+.streak-idle { background: rgba(255, 255, 255, 0.7); }
+.streak-active { background: #FFC93C; }
+.streak-broken { background: #FEE2E2; }
+
+.streak-flame { font-size: 18px; }
+.streak-flame.pulse { animation: flamePulse 1s ease-in-out infinite; }
+.streak-flame.broken { font-size: 18px; }
+
+@keyframes flamePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.25); }
+}
+
+.streak-text { flex: 1; }
+.streak-best { font-size: 11px; font-weight: 700; opacity: 0.8; }
+
+/* 打卡条可点击：展开/收起日历 */
+.streak-pressed {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+/* 下拉三角：与「基础零花钱」collapse-arrow 样式一致 */
+.streak-arrow {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.2s;
+  flex-shrink: 0;
+}
+
+.streak-arrow.rotated { transform: rotate(-90deg); }
+
+/* 概览卡片 */
+.overview-cards {
+  display: flex;
+  gap: 10px;
+  margin: 12px 0;
+}
+
+.overview-card {
+  flex: 1;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 14px 12px;
+}
+
+.overview-card-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.8;
+}
+
+.overview-card-value {
+  font-size: 30px;
+  font-weight: 900;
+  color: #1A1A1A;
+  margin: 4px 0 2px;
+  font-feature-settings: 'tnum';
+}
+
+.overview-card-value.earn { color: #16A34A; }
+.overview-card-value.penalty { color: #DC2626; }
+
+.overview-card-sub {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+/* 心愿进度（半透明白容器） */
+.wish-home-progress {
+  background: #FFFFFF; /* 不透明白底 */
+  border-radius: 18px;
+  padding: 14px 14px 12px;
+  margin: 4px 0 12px;
+  border: 2px solid #1A1A1A;
+  box-shadow: 4px 4px 0 #1A1A1A;
+}
+
+.wish-home-empty {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A1A1A;
+  padding: 6px 0;
+}
+
+.wish-home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.wish-home-title {
+  font-size: 16px;        /* 与「基础零花钱」section-header 标题一致 */
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.wish-home-more {
+  font-size: 11px;
+  font-weight: 700;
+  color: #FF8A3D;
+}
+
+.wish-home-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.wish-home-item.full { border-color: #16A34A; box-shadow: 2px 2px 0 #16A34A; }
+
+.wish-home-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.wish-home-item-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.wish-home-item-content { flex: 1; min-width: 0; }
+.wish-home-item-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wish-home-progress-bar {
+  height: 10px;
+  background: #E5E7EB;
+  border: 1px solid #1A1A1A;
+  border-radius: 999px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.wish-home-progress-fill {
+  height: 100%;
+  background: #FFC93C;
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.wish-home-progress-fill.complete { background: #16A34A; }
+
+.wish-home-item-right { flex-shrink: 0; }
+
+.wish-home-balance-wrap {
+  display: flex;
+  align-items: baseline;
+}
+
+.wish-home-balance { font-size: 16px; font-weight: 900; color: #1A1A1A; }
+.wish-home-amount { font-size: 11px; font-weight: 700; color: #1A1A1A; opacity: 0.6; }
+
+.wish-home-achieve-btn {
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+/* 快速任务输入 */
+.custom-task-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  margin: 4px 0 12px;
+}
+
+.quick-name { flex: 1; }
+.amount-input-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 74px;
+}
+.amount-prefix { font-size: 14px; font-weight: 800; color: #1A1A1A; }
+.amount-input { width: 58px; padding: 8px 6px; text-align: center; }
+
+/* 基础零花钱 */
+.collapse-arrow {
+  display: inline-block;
+  font-size: 10px;
+  transition: transform 0.2s;
+}
+
+.collapse-arrow.rotated { transform: rotate(-90deg); }
+
+/* ==================== 基础零花钱（白卡容器 + 行列表 + 底部按钮） ==================== */
+.basic-allowance-card {
+  background: #FFFFFF;
+  border: 3px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 6px;
+}
+
+.basic-allowance-card.collapsed { display: none; }
+
+.basic-task-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.basic-task-row:last-child { border-bottom: none; }
+
+.basic-task-row.done .basic-task-name { opacity: 0.55; }
+.basic-task-row.done .basic-task-amount { opacity: 0.55; }
+
+.basic-task-check {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 900;
+  line-height: 1;
+  background: #FFFFFF;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.basic-task-check.checked {
+  background: #16A34A;
+  border-color: #1A1A1A;
+}
+
+.basic-task-check-mark {
+  color: #FFFFFF;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.basic-task-emoji-box {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #1A1A1A;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.basic-task-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.basic-task-amount {
+  font-size: 15px;
+  font-weight: 900;
+  color: #F59E0B;
+  font-feature-settings: 'tnum';
+  flex-shrink: 0;
+}
+
+/* 底部领取按钮（三态） */
+.basic-claim-btn {
+  width: calc(100% - 12px);
+  margin: 6px 6px 6px;
+  text-align: center;
+  padding: 13px 0;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  border: 2px solid #1A1A1A;
+  box-sizing: border-box;
+}
+
+.basic-claim-btn.inactive {
+  background: #E5E7EB;
+  color: #9CA3AF;
+  box-shadow: none;
+  border-color: #D1D5DB;
+}
+
+.basic-claim-btn.active {
+  background: #FFC93C;
+  color: #1A1A1A;
+  box-shadow: 3px 3px 0 #1A1A1A;
+}
+
+.basic-claim-btn.claimed {
+  background: #4ADE80;
+  color: #FFFFFF;
+  box-shadow: none;
+  border-color: #1A1A1A;
+}
+
+/* 赚与罚双栏 */
+.earn-penalty-grid {
+  display: flex;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 10px;
+}
+
+.earn-col { flex: 1; min-width: 0; }
+
+.earn-col-header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+  padding: 0 2px 6px;
+  border-bottom: 2px solid #1A1A1A;
+  margin-bottom: 8px;
+}
+
+.earn-col-header.penalty { border-bottom-color: #DC2626; }
+.earn-col-icon { font-size: 14px; }
+.earn-col-icon.green { color: #16A34A; }
+.earn-col-icon.red { color: #DC2626; }
+
+.earn-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 10px;
+  padding: 7px 8px;
+  margin-bottom: 7px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.earn-row-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+
+.earn-row-icon.penalty { background: #FEF2F2; }
+
+.earn-row-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  word-break: break-all;
+}
+
+.earn-row-amount {
+  font-size: 12px;
+  font-weight: 800;
+  border-radius: 999px;
+  padding: 2px 8px;
+  flex-shrink: 0;
+  font-feature-settings: 'tnum';
+}
+
+.earn-row-amount.earn { background: #DCFCE7; color: #16A34A; }
+.earn-row-amount.penalty { background: #FEE2E2; color: #DC2626; }
+
+.earn-empty {
+  text-align: center;
+  font-size: 11px;
+  color: #1A1A1A;
+  opacity: 0.55;
+  padding: 10px 0;
+}
+
+/* 今日动态 */
+.today-feed { margin-bottom: 8px; }
+
+.feed-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.feed-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.feed-content { flex: 1; min-width: 0; }
+
+.feed-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.feed-time { font-size: 10px; font-weight: 600; color: #1A1A1A; opacity: 0.6; }
+
+.feed-amount {
+  font-size: 14px;
+  font-weight: 900;
+  flex-shrink: 0;
+  font-feature-settings: 'tnum';
+}
+
+.feed-amount.earn { color: #16A34A; }
+.feed-amount.penalty { color: #DC2626; }
+
+/* ==================== 到账弹窗 ==================== */
+.basic-claim-toast-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(93, 93, 93, 0.35);
+  z-index: 1500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.basic-claim-toast-card {
+  background: #FFFFFF;
+  border: 3px solid #1A1A1A;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 #1A1A1A;
+  padding: 26px 32px;
+  width: 280px;
+  text-align: center;
+  animation: popIn 0.25s ease;
+}
+
+@keyframes popIn {
+  from { transform: scale(0.7); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.basic-claim-toast-title {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.basic-claim-toast-amount {
+  font-size: 42px;
+  font-weight: 900;
+  color: #16A34A;
+  margin: 8px 0 4px;
+  font-feature-settings: 'tnum';
+}
+
+.basic-claim-toast-desc {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-bottom: 16px;
+}
+
+.basic-claim-toast-btn {
+  width: 160px;            /* 紧凑：只包住文字 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px auto 0;       /* 水平居中 */
+}
+
+/* ==================== 成就通知 ==================== */
+.ach-toast-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.ach-toast-card {
+  background: #FFFFFF;
+  border: 3px solid #1A1A1A;
+  border-radius: 20px;
+  box-shadow: 6px 6px 0 #1A1A1A;
+  padding: 20px 28px;
+  width: 260px;
+  text-align: center;
+  animation: popIn 0.25s ease;
+}
+
+.ach-toast-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 3px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  margin: 0 auto 8px;
+}
+
+.ach-toast-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.ach-toast-name {
+  font-size: 20px;
+  font-weight: 900;
+  margin: 4px 0;
+}
+
+.ach-toast-desc {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-bottom: 12px;
+}
+
+.ach-toast-btn {
+  width: 160px;            /* 紧凑：只包住文字 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 6px auto 0;       /* 水平居中 */
+}
+
+/* ==================== 撒花 ==================== */
+.confetti-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1700;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  animation: confettiFall 1.4s ease-out forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(120px) rotate(320deg); opacity: 0; }
+}
+
+/* ==================== 弹窗内选择网格 ==================== */
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emoji-cell {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #1A1A1A;
+  background: #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.emoji-cell.sel {
+  background: #FFC93C;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  transform: translate(-1px, -1px);
+}
+
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-cell {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+}
+
+.color-cell.sel {
+  box-shadow: 0 0 0 3px #FFFFFF, 3px 3px 0 #1A1A1A;
+  transform: translate(-1px, -1px);
+}

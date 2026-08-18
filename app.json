@@ -1,0 +1,35 @@
+{
+  "pages": [
+    "pages/onboarding/index",
+    "pages/home/index",
+    "pages/achievements/index",
+    "pages/ranking/index",
+    "pages/rewards/index",
+    "pages/profile/index",
+    "pages/profile-detail/index"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#4D9DE0",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "家庭赚¥指南",
+    "backgroundColor": "#4D9DE0",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#1A1A1A",
+    "selectedColor": "#FF8A3D",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      { "pagePath": "pages/home/index", "text": "首页" },
+      { "pagePath": "pages/achievements/index", "text": "成就" },
+      { "pagePath": "pages/ranking/index", "text": "排行" },
+      { "pagePath": "pages/rewards/index", "text": "奖励" },
+      { "pagePath": "pages/profile/index", "text": "我的" }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

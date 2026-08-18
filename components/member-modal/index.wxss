@@ -1,0 +1,165 @@
+/* ============================================================
+   成员添加弹窗 - 完整样式（不依赖 styleIsolation / apply-shared，
+   直接把所需样式复制到组件内，确保任何基础库下都稳定工作）
+   ============================================================ */
+
+.modal-overlay {
+  position: fixed;
+  left: 0; top: 0; right: 0; bottom: 0;
+  background: rgba(93, 93, 93, 0.35);
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal {
+  background: #FFFFFF;
+  width: 100%;
+  border-radius: 18px 18px 0 0;
+  max-height: 80vh;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #1A1A1A;
+  border-bottom: none;
+  position: relative;
+  padding-bottom: calc(50px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 2px solid #1A1A1A;
+  flex-shrink: 0;
+}
+
+.modal-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #6B7280;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+}
+
+.modal-body {
+  padding: 16px 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.modal-footer {
+  flex-shrink: 0;
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  border-top: 2px solid #1A1A1A;
+  background: #FFFFFF;
+  display: flex;
+  justify-content: center;
+}
+
+.modal-footer .btn {
+  width: 120px !important;
+  min-width: 0 !important;
+  padding: 8px 16px !important;
+  flex: 0 0 auto !important;
+}
+
+.form-group { margin-bottom: 14px; }
+
+.form-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  margin-bottom: 6px;
+}
+
+.form-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px 12px;
+  border: 2px solid #1A1A1A;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 44px;
+  color: #1A1A1A;
+  background: #FFFFFF;
+}
+
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.emoji-cell {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  border: 2px solid #1A1A1A;
+  background: #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.emoji-cell.sel {
+  background: #FFC93C;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  transform: translate(-1px, -1px);
+}
+
+.color-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.color-cell {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+}
+
+.color-cell.sel {
+  box-shadow: 0 0 0 3px #FFFFFF, 3px 3px 0 #1A1A1A;
+  transform: translate(-1px, -1px);
+}
+
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 800;
+  border: 2px solid #1A1A1A;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  line-height: 1.4;
+}
+
+.btn-primary { background: #FFC93C; color: #1A1A1A; }
+
+.btn-pressed {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1A1A1A;
+}

@@ -1,0 +1,314 @@
+/* 我的页 */
+
+.profile-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 10px 12px;
+}
+
+.item-pressed {
+  transform: translate(1px, 1px);
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.profile-item-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  background: #F3F4F6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.profile-item-info { flex: 1; min-width: 0; }
+
+.profile-item-name {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-item-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-top: 2px;
+  font-feature-settings: 'tnum';
+}
+
+.profile-item-meta.earn { color: #16A34A; opacity: 1; }
+.profile-item-meta.penalty { color: #DC2626; opacity: 1; }
+
+.icon-btn.danger { background: #FEE2E2; }
+
+/* 快速任务输入（与首页一致） */
+.custom-task-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  padding: 8px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+}
+
+.quick-name { flex: 1; }
+
+.amount-input-group {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  width: 74px;
+}
+
+.amount-prefix { font-size: 14px; font-weight: 800; color: #1A1A1A; }
+.amount-input { width: 58px; padding: 8px 6px; text-align: center; }
+
+/* ==================== 资料卡 + 三栏 + 菜单（新结构） ==================== */
+
+.pf-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 14px;
+  margin-top: 12px;
+}
+
+/* 个人资料卡 */
+.pf-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pf-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.pf-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid #1A1A1A;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30px;
+  flex-shrink: 0;
+}
+
+.pf-profile-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.pf-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.pf-name {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.pf-level-badge {
+  font-size: 11px;
+  font-weight: 800;
+  color: #166534;
+  background: #DCFCE7;
+  border: 1.5px solid #16A34A;
+  border-radius: 999px;
+  padding: 2px 10px;
+  flex-shrink: 0;
+}
+
+.pf-balance-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.pf-balance {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1A1A1A;
+  font-feature-settings: 'tnum';
+}
+
+.pf-balance-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.6;
+}
+
+/* 等级进度条 */
+.pf-level-track {
+  width: 100%;
+  height: 12px;
+  background: #E5E7EB;
+  border: 1.5px solid #1A1A1A;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.pf-level-fill {
+  height: 100%;
+  background: #FFC93C;
+  border-radius: 999px;
+  transition: width 0.3s;
+}
+
+.pf-level-text {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-top: 4px;
+}
+
+/* 三栏数据 */
+.pf-stats {
+  display: flex;
+  align-items: center;
+  padding: 12px 8px;
+}
+
+.pf-stat {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.pf-stat-num {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1A1A1A;
+  font-feature-settings: 'tnum';
+}
+
+.pf-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.6;
+}
+
+.pf-stat-divider {
+  width: 2px;
+  height: 28px;
+  background: #E5E7EB;
+}
+
+/* 菜单入口 */
+.pf-menu {
+  padding: 6px 14px;
+}
+
+.pf-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.pf-menu-item:last-child { border-bottom: none; }
+
+.pf-menu-icon {
+  font-size: 18px;
+  width: 28px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.pf-menu-label {
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.pf-menu-arrow {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+  opacity: 0.4;
+  transition: transform 0.2s;
+}
+
+.pf-menu-arrow.open { transform: rotate(90deg); opacity: 0.8; }
+
+/* 手风琴子内容 */
+.pf-sub {
+  padding: 12px 0;
+  border-bottom: 1px solid #E5E7EB;
+}
+
+.pf-sub-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.pf-sub-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+/* 底部链接 */
+.pf-footer-links {
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.5;
+  padding: 16px 0 8px;
+}
+
+/* 手风琴内子分组（心愿/奖品） */
+.pf-sub-group { margin-bottom: 14px; }
+.pf-sub-group:last-child { margin-bottom: 0; }
+.pf-sub-empty {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.5;
+  text-align: center;
+  padding: 12px 0;
+  border: 2px dashed #D1D5DB;
+  border-radius: 12px;
+}

@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "排行",
+  "usingComponents": {
+    "member-bar": "/components/member-bar/index",
+    "member-modal": "/components/member-modal/index"
+  }
+}

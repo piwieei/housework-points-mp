@@ -1,0 +1,38 @@
+<view wx:if="{{show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onClose">
+  <view class="modal" catchtap="noop">
+    <view class="modal-header">
+      <view class="modal-title">添加成员</view>
+      <view class="modal-close" bindtap="onClose">✕</view>
+    </view>
+    <view class="modal-body">
+      <view class="form-group">
+        <view class="form-label">名字</view>
+        <input class="form-input" placeholder="输入名字" value="{{name}}" bindinput="onName" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">头像</view>
+        <view class="emoji-grid">
+          <view
+            class="emoji-cell {{avatar === item ? 'sel' : ''}}"
+            wx:for="{{memberEmojis}}" wx:key="index"
+            data-avatar="{{item}}" bindtap="onAvatar"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">颜色</view>
+        <view class="color-grid">
+          <view
+            class="color-cell {{color === item ? 'sel' : ''}}"
+            wx:for="{{memberColors}}" wx:key="index"
+            style="background: {{item}}"
+            data-color="{{item}}" bindtap="onColor"
+          ></view>
+        </view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSave">保存</view>
+    </view>
+  </view>
+</view>

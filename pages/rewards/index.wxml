@@ -1,0 +1,121 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- 成员横向选择栏 -->
+  <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onMemberSelect" bind:add="onMemberAdd" />
+
+  <!-- 添加成员弹窗（本页直接弹出） -->
+  <member-modal show="{{memberModalShow}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
+
+  <!-- 我的心愿 -->
+  <view class="section-header" style="margin-top:4px">
+    <view class="section-header-title">🌟 我的心愿</view>
+    <view class="btn-add" hover-class="btn-pressed" bindtap="onAddWish">＋</view>
+  </view>
+  <view wx:if="{{wishes.length === 0}}" class="empty-state">
+    <view class="empty-state-text">还没有设置心愿，点右上角 ＋ 添加</view>
+  </view>
+  <view class="wish-card-large {{item.achievable ? 'achievable' : ''}}" wx:for="{{wishes}}" wx:key="id">
+    <view class="wish-card-large-actions">
+      <view class="icon-btn small" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onEditWish">✏️</view>
+      <view class="icon-btn small danger" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onDeleteWish">🗑️</view>
+    </view>
+    <view class="wish-card-large-head">
+      <view class="wish-card-large-icon">{{item.icon}}</view>
+      <view class="wish-card-large-info">
+        <view class="wish-card-large-name">🏆 {{item.name}}</view>
+        <view class="wish-card-large-desc" wx:if="{{item.description}}">{{item.description}}</view>
+      </view>
+    </view>
+    <view class="wish-card-large-progress">
+      <view class="wish-card-large-progress-bar">
+        <view class="wish-card-large-progress-fill" style="width: {{item.pct}}%"></view>
+      </view>
+      <view class="wish-card-large-progress-text">
+        <text class="wish-card-large-have">¥{{item.saved}}</text>
+        <text class="wish-card-large-target"> / ¥{{item.target}} · {{item.pct}}% to go!</text>
+      </view>
+    </view>
+    <view wx:if="{{item.achievable}}" class="wish-achieve-btn-large" hover-class="btn-pressed" data-wish-id="{{item.id}}" bindtap="onAchieveWish">🎉 达成心愿！</view>
+  </view>
+
+  <!-- 兑换中心 -->
+  <view class="section-header" style="margin-top:16px">
+    <view class="section-header-title">🎁 兑换中心</view>
+    <view class="section-badge">余额 ¥{{balance}}</view>
+    <view class="btn-add" hover-class="btn-pressed" bindtap="onAddReward">＋</view>
+  </view>
+  <view wx:if="{{rewards.length === 0}}" class="empty-state">
+    <view class="empty-state-text">还没有奖励项目，点右上角 ＋ 添加</view>
+  </view>
+  <view class="reward-list">
+    <view class="reward-card-large {{item.affordable ? '' : 'locked'}}" wx:for="{{rewards}}" wx:key="id">
+      <view class="reward-card-actions">
+        <view class="icon-btn small" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onEditReward">✏️</view>
+        <view class="icon-btn small danger" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onDeleteReward">🗑️</view>
+      </view>
+      <view class="reward-card-icon" style="background: {{item.iconBg}}">{{item.icon}}</view>
+      <view class="reward-card-title">{{item.name}}</view>
+      <view class="reward-card-sub">{{item.description}}</view>
+      <view class="reward-card-price">🪙 ¥{{item.amount}}</view>
+      <view
+        class="btn-redeem-large {{item.affordable ? '' : 'disabled'}}"
+        hover-class="{{item.affordable ? 'btn-pressed' : ''}}"
+        data-reward-id="{{item.id}}"
+        bindtap="onRedeem"
+      >{{item.affordable ? '兑换 (Redeem)' : '余额不足'}}</view>
+      <view wx:if="{{!item.affordable}}" class="reward-lock-badge">🔒</view>
+    </view>
+  </view>
+
+  <!-- 已达成心愿 -->
+  <view class="section-header" style="margin-top:20px">
+    <view class="section-header-title">🎉 已达成心愿</view>
+  </view>
+  <view wx:if="{{achievedWishes.length === 0}}" class="empty-state">
+    <view class="empty-state-text">还没有达成的愿望，加油！</view>
+  </view>
+  <view class="wish-achieved-item" wx:for="{{achievedWishes}}" wx:key="id">
+    <view class="wish-achieved-icon">{{item.icon}}</view>
+    <view class="wish-achieved-info">
+      <view class="wish-achieved-name">{{item.name}}</view>
+      <view class="wish-achieved-date">{{item.dateLabel}} 达成</view>
+    </view>
+    <view class="wish-achieved-amount">-¥{{item.amount}}</view>
+  </view>
+
+  <!-- 通用表单弹窗（心愿/奖励） -->
+  <view wx:if="{{modal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseModal">
+    <view class="modal" catchtap="noop">
+      <view class="modal-header">
+        <view class="modal-title">{{modal.title}}</view>
+        <view class="modal-close" bindtap="onCloseModal">✕</view>
+      </view>
+      <view class="modal-body">
+        <view class="form-group">
+          <view class="form-label">名称</view>
+          <input class="form-input" placeholder="输入名称" value="{{modal.name}}" bindinput="onModalName" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">{{modal.amountLabel}}（元）</view>
+          <input class="form-input" type="digit" placeholder="如 50" value="{{modal.amount}}" bindinput="onModalAmount" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">描述（可选）</view>
+          <input class="form-input" placeholder="补充说明" value="{{modal.desc}}" bindinput="onModalDesc" />
+        </view>
+        <view class="form-group">
+          <view class="form-label">图标</view>
+          <view class="emoji-grid">
+            <view class="emoji-cell {{modal.icon === item ? 'sel' : ''}}" wx:for="{{modal.emojis}}" wx:key="index" data-icon="{{item}}" bindtap="onModalIcon">{{item}}</view>
+          </view>
+        </view>
+      </view>
+      <view class="modal-footer">
+        <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+</view>

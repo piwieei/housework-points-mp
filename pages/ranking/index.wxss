@@ -1,0 +1,294 @@
+/* 排行页 */
+
+.ranking-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.ranking-card.rank-1 {
+  border: 2px solid #FFC93C;
+  box-shadow: 4px 4px 0 rgba(255, 201, 60, 0.35);
+  padding: 18px;
+}
+
+.ranking-rank-badge {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 900;
+  color: #1A1A1A;
+  flex-shrink: 0;
+}
+
+.ranking-rank-badge.gold {
+  width: 36px;
+  height: 36px;
+  background: #FF8A3D;
+  color: #FFFFFF;
+  font-size: 16px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.ranking-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 2px solid #FFFFFF;
+  outline: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.rank-1 .ranking-avatar {
+  width: 50px;
+  height: 50px;
+  font-size: 24px;
+}
+
+.ranking-info { flex: 1; min-width: 0; }
+
+.ranking-name {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rank-1 .ranking-name { font-size: 18px; }
+
+.ranking-week-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ranking-delta {
+  font-size: 13px;
+  font-weight: 800;
+  color: #16A34A;
+}
+
+.ranking-week-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.6;
+}
+
+.ranking-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.ranking-amount-value {
+  font-size: 20px;
+  font-weight: 900;
+  color: #1A1A1A;
+  font-feature-settings: 'tnum';
+}
+
+.rank-1 .ranking-amount-value { font-size: 28px; }
+
+.ranking-amount-label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.6;
+}
+
+.ranking-crown {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #FFC93C;
+  border: 3px solid #FFFFFF;
+  outline: 2px solid #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+/* 收入 */
+.income-period-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 10px 0 12px;
+}
+
+.income-period-tab {
+  flex: 1;
+  text-align: center;
+  padding: 8px 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.7);
+  border: 2px solid #1A1A1A;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.income-period-tab.active {
+  background: #FFC93C;
+}
+
+.income-summary {
+  display: flex;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 12px 6px;
+}
+
+.income-summary-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.income-summary-value {
+  font-size: 20px;
+  font-weight: 900;
+  font-feature-settings: 'tnum';
+}
+
+.income-summary-value.earn { color: #16A34A; }
+.income-summary-value.penalty { color: #DC2626; }
+.income-summary-value.dark { color: #1A1A1A; }
+
+.income-summary-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+.income-member-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.income-member-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.income-member-name {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.income-member-num {
+  font-size: 12px;
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+
+.income-member-num.earn { color: #16A34A; }
+.income-member-num.penalty { color: #DC2626; }
+
+.income-member-balance {
+  font-size: 14px;
+  font-weight: 900;
+  color: #1A1A1A;
+  font-feature-settings: 'tnum';
+  min-width: 70px;
+  text-align: right;
+}
+
+.income-task-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  padding: 8px 10px;
+  margin-bottom: 8px;
+}
+
+.income-task-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.income-task-name {
+  flex: 1;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.income-task-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.6;
+}
+
+.income-task-amount {
+  font-size: 13px;
+  font-weight: 800;
+  font-feature-settings: 'tnum';
+}
+
+.income-task-amount.earn { color: #16A34A; }
+.income-task-amount.penalty { color: #DC2626; }

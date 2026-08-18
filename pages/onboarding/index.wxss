@@ -1,0 +1,175 @@
+/* 新手引导页 */
+
+.ob-progress {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1A1A1A;
+  opacity: 0.7;
+  text-align: center;
+  padding: 4px 0 0;
+}
+
+.ob-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 20px 18px;
+  margin-top: 14px;
+}
+
+.ob-btn {
+  width: 200px;             /* 紧凑：只包住文字，不撑满 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 14px auto 0;      /* 水平居中 */
+  padding: 10px 20px;
+}
+
+.ob-btn + .ob-btn { margin-top: 10px; } /* 多个按钮紧排 */
+
+.ob-hint { text-align: center; font-size: 12px; color: #DC2626; font-weight: 600; margin-top: 8px; }
+
+/* 欢迎页 */
+.welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 44px 24px;
+}
+
+.welcome-emoji {
+  font-size: 64px;
+  line-height: 1;
+  margin-bottom: 12px;
+}
+
+.welcome-title {
+  font-size: 28px;
+  font-weight: 900;
+  color: #1A1A1A;
+  margin-bottom: 8px;
+}
+
+.welcome-sub {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.75;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+/* 已创建成员预览 */
+.ob-member-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  background: #FFF7E0;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+}
+
+.ob-preview-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ob-preview-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid #1A1A1A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+}
+
+.ob-preview-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+/* 基础零花钱输入 */
+.amount-input-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.amount-prefix { font-size: 16px; font-weight: 800; color: #1A1A1A; }
+
+.amount-input {
+  width: 90px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.amount-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.6;
+  flex: 1;
+}
+
+/* 完成页 */
+.done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 20px;
+}
+
+.done-emoji { font-size: 56px; line-height: 1; margin-bottom: 10px; }
+.done-title { font-size: 24px; font-weight: 900; color: #1A1A1A; margin-bottom: 16px; }
+
+.done-members {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.done-member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.done-member-avatar {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  border: 3px solid #1A1A1A;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+}
+
+.done-member-name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.done-note {
+  font-size: 12px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.7;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}

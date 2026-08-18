@@ -1,0 +1,40 @@
+.tab-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: #FFFFFF;
+  border-top: 2px solid #1A1A1A;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+  z-index: 100;
+}
+
+.tab-bar-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 2px;
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.tab-bar-item.active {
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  padding: 2px 0;
+}
+
+.tab-bar-icon {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.tab-bar-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: #1A1A1A;
+}

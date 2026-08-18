@@ -1,0 +1,243 @@
+const Store = require('../../utils/store.js');
+
+const WEEKDAYS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+function pad(n) {
+  return String(n).padStart(2, '0');
+}
+
+Page({
+  data: {
+    subTab: 'achievements',
+    stats: { unlocked: 0, bestStreak: 0, totalEarned: '0.0' },
+    badges: [],
+    collected: '0/12',
+    members: [],
+    selectedMemberId: '',
+    memberModalShow: false,
+    recordFilterMember: '',
+    recordFilterType: '',
+    recordDates: [],
+  },
+
+  onShow() {
+    if (typeof this.getTabBar === 'function' && this.getTabBar()) {
+      this.getTabBar().setData({ selected: 1 });
+    }
+    this.refreshMemberBar();
+    this.render();
+  },
+
+  // 成员栏：数据 + 切换 + 添加
+  refreshMemberBar() {
+    const sel = this.ensureMember();
+    this.setData({
+      members: Store.getMembers().map(m => ({
+        id: m.id,
+        avatar: m.avatar,
+        name: m.name,
+        color: m.color,
+        balance: Store.getMemberBalance(m.id).toFixed(1),
+      })),
+      selectedMemberId: sel,
+    });
+  },
+
+  onMemberSelect(e) {
+    const id = e.detail && e.detail.id;
+    if (!id || id === this.data.selectedMemberId) return;
+    Store.setSelectedMemberId(id);
+    this.setData({ selectedMemberId: id });
+    this.render();
+  },
+
+  onMemberAdd() {
+    // 本页直接弹出添加成员弹窗
+    this.setData({ memberModalShow: true });
+  },
+
+  onCloseMemberModal() {
+    this.setData({ memberModalShow: false });
+  },
+
+  onMemberSaved() {
+    this.setData({ memberModalShow: false });
+    this.refreshMemberBar();
+    this.render();
+  },
+
+  onRecordFilter(e) {
+    const { kind, val } = e.currentTarget.dataset;
+    if (kind === 'member') {
+      this.setData({ recordFilterMember: val });
+    } else {
+      this.setData({ recordFilterType: val });
+    }
+    this.renderRecords();
+  },
+
+  onTab(e) {
+    const tab = e.currentTarget.dataset.tab;
+    if (tab === this.data.subTab) return;
+    this.setData({ subTab: tab });
+    this.render();
+  },
+
+  render() {
+    if (this.data.subTab === 'achievements') {
+      this.renderAchievements();
+    } else {
+      this.renderRecords();
+    }
+  },
+
+  renderAchievements() {
+    const memberId = this.ensureMember();
+    if (!memberId) {
+      this.setData({ badges: [], stats: { unlocked: 0, bestStreak: 0, totalEarned: '0.0' }, collected: '0/12' });
+      return;
+    }
+    const stats = Store.getMemberStats(memberId);
+    const all = Store.getAllAchievements(memberId);
+    const unlocked = all.filter(a => a.unlocked).length;
+    this.setData({
+      stats: {
+        unlocked,
+        bestStreak: stats.bestStreak,
+        totalEarned: stats.totalEarned.toFixed(1),
+      },
+      badges: all,
+      collected: `${unlocked}/${all.length}`,
+    });
+  },
+
+  renderRecords() {
+    const members = Store.getMembers();
+    const memberMap = {};
+    members.forEach(m => { memberMap[m.id] = m; });
+
+    let items = [];
+    Store.getRecords().forEach(r => {
+      items.push({
+        type: r.amount >= 0 ? 'earn' : 'penalty',
+        sign: r.amount >= 0 ? '+' : '-',
+        amount: Math.abs(r.amount).toFixed(1),
+        icon: r.taskIcon,
+        name: r.taskName,
+        date: r.date,
+        timestamp: r.timestamp,
+        id: r.id,
+        note: r.note || '',
+        memberId: r.memberId,
+        source: 'record',
+      });
+    });
+    Store.getRedemptions().forEach(r => {
+      items.push({
+        type: 'redeem',
+        sign: '-',
+        amount: r.amount.toFixed(1),
+        icon: r.rewardIcon,
+        name: r.rewardName,
+        date: r.date,
+        timestamp: r.timestamp,
+        id: r.id,
+        note: '',
+        memberId: r.memberId,
+        source: 'redeem',
+      });
+    });
+    Store.getWishAchievements().forEach(a => {
+      items.push({
+        type: 'wish',
+        sign: '-',
+        amount: a.amount.toFixed(1),
+        icon: a.wishIcon,
+        name: '心愿：' + a.wishName,
+        date: a.date,
+        timestamp: a.timestamp,
+        id: a.id,
+        note: '',
+        memberId: a.memberId,
+        source: 'wish',
+      });
+    });
+
+    // 筛选：成员 + 类型
+    const fm = this.data.recordFilterMember;
+    const ft = this.data.recordFilterType;
+    if (fm) items = items.filter(r => r.memberId === fm);
+    if (ft) items = items.filter(r => r.type === ft);
+
+    items.sort((a, b) => b.timestamp - a.timestamp);
+    items.forEach(it => {
+      const m = memberMap[it.memberId];
+      it.memberName = m ? m.name : '';
+      it.color = m ? m.color : '#999';
+      it.avatar = m ? m.avatar : '👤';
+    });
+
+    const grouped = {};
+    items.forEach(r => {
+      if (!grouped[r.date]) grouped[r.date] = [];
+      grouped[r.date].push(r);
+    });
+    const dates = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+    const recordDates = dates.map(date => {
+      const day = grouped[date];
+      const dEarn = day.filter(r => r.type === 'earn').reduce((s, r) => s + parseFloat(r.amount), 0);
+      const dSpend = day.filter(r => r.type !== 'earn').reduce((s, r) => s + parseFloat(r.amount), 0);
+      let summary = '';
+      if (dEarn > 0 && dSpend > 0) summary = `+¥${dEarn.toFixed(1)} / -¥${dSpend.toFixed(1)}`;
+      else if (dEarn > 0) summary = `+¥${dEarn.toFixed(1)}`;
+      else if (dSpend > 0) summary = `-¥${dSpend.toFixed(1)}`;
+      return {
+        date,
+        label: this.formatDateLabel(date),
+        summary,
+        items: day,
+      };
+    });
+    this.setData({ recordDates });
+  },
+
+  formatDateLabel(dateStr) {
+    const now = new Date();
+    const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+    if (dateStr === today) return '今天';
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yStr = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+    if (dateStr === yStr) return '昨天';
+    const d = new Date(dateStr + 'T00:00:00');
+    if (isNaN(d.getTime())) return dateStr;
+    return `${d.getMonth() + 1}/${d.getDate()} ${WEEKDAYS[d.getDay()]}`;
+  },
+
+  ensureMember() {
+    const members = Store.getMembers();
+    let sel = Store.getSelectedMemberId();
+    if (!sel || !members.find(m => m.id === sel)) {
+      sel = members.length ? members[0].id : '';
+      Store.setSelectedMemberId(sel);
+    }
+    return sel;
+  },
+
+  onDeleteRecord(e) {
+    const { id, source } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '删除记录',
+      content: '确定删除这条记录？',
+      confirmText: '删除',
+      confirmColor: '#DC2626',
+      success: (res) => {
+        if (!res.confirm) return;
+        if (source === 'record') Store.deleteRecord(id);
+        else if (source === 'redeem') Store.deleteRedemption(id);
+        else if (source === 'wish') Store.deleteWishAchievement(id);
+        this.renderRecords();
+      },
+    });
+  },
+});

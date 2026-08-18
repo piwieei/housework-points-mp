@@ -1,0 +1,15 @@
+<view class="cal-card">
+  <view class="cal-header">
+    <view class="cal-nav" hover-class="cal-nav-pressed" bindtap="onPrevMonth">◀</view>
+    <view class="cal-title">{{title}}</view>
+    <view class="cal-nav" hover-class="cal-nav-pressed" bindtap="onNextMonth">▶</view>
+  </view>
+  <view class="cal-grid">
+    <view class="cal-weekday" wx:for="{{weekdays}}" wx:key="index">{{item}}</view>
+    <view class="cal-cell {{item.cls}}" wx:for="{{cells}}" wx:key="key">
+      <text class="cal-day-num">{{item.day}}</text>
+      <text wx:if="{{item.checkin}}" class="cal-check">✓</text>
+    </view>
+  </view>
+  <view class="cal-footer">本月打卡 <text class="cal-done">{{doneCount}}</text> 天</view>
+</view>

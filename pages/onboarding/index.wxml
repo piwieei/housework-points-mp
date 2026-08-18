@@ -1,0 +1,91 @@
+<image class="bg" src="/assets/bg.jpg" mode="aspectFill" />
+<view class="page-content">
+
+  <!-- ============ Step 1 欢迎 ============ -->
+  <block wx:if="{{step === 1}}">
+    <view class="ob-card welcome">
+      <view class="welcome-emoji">💰</view>
+      <view class="welcome-title">家庭赚¥指南</view>
+      <view class="welcome-sub">孩子做家务赚零花钱<br />攒下心愿，兑换奖励！</view>
+      <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onStep1Next">开始设置</view>
+    </view>
+  </block>
+
+  <!-- ============ Step 2 创建成员 + 基础零花钱 ============ -->
+  <block wx:elif="{{step === 2}}">
+    <view class="ob-progress">第 2 步 / 共 3 步</view>
+    <view class="section-header" style="margin-top:12px">
+      <view class="section-header-title">👥 创建家庭成员</view>
+      <view class="section-badge">{{members.length}} 位</view>
+    </view>
+
+    <!-- 已创建成员 -->
+    <view wx:if="{{members.length > 0}}" class="ob-member-preview">
+      <view class="ob-preview-item" wx:for="{{members}}" wx:key="id">
+        <view class="ob-preview-avatar" style="background: {{item.color}}">{{item.avatar}}</view>
+        <view class="ob-preview-name">{{item.name}}</view>
+      </view>
+    </view>
+
+    <!-- 成员表单 -->
+    <view class="ob-card">
+      <view class="form-group">
+        <view class="form-label">名字</view>
+        <input class="form-input" placeholder="如：宝贝" value="{{formName}}" bindinput="onName" maxlength="8" />
+      </view>
+      <view class="form-group">
+        <view class="form-label">头像</view>
+        <view class="emoji-grid">
+          <view
+            class="emoji-cell {{formAvatar === item ? 'sel' : ''}}"
+            wx:for="{{memberEmojis}}" wx:key="index"
+            data-avatar="{{item}}" bindtap="onAvatar"
+          >{{item}}</view>
+        </view>
+      </view>
+      <view class="form-group">
+        <view class="form-label">颜色</view>
+        <view class="color-grid">
+          <view
+            class="color-cell {{formColor === item ? 'sel' : ''}}"
+            wx:for="{{memberColors}}" wx:key="index"
+            style="background: {{item}}"
+            data-color="{{item}}" bindtap="onColor"
+          ></view>
+        </view>
+      </view>
+      <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onAddMember">＋ 添加这位成员</view>
+    </view>
+
+    <!-- 基础零花钱设置 -->
+    <view class="ob-card" style="margin-top:12px">
+      <view class="form-group" style="margin-bottom:0">
+        <view class="form-label">每日基础零花钱（元）</view>
+        <view class="amount-input-row">
+          <text class="amount-prefix">¥</text>
+          <input class="form-input amount-input" type="digit" value="{{baseAmount}}" bindinput="onBaseAmount" />
+          <text class="amount-hint">完成任务后领取</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="btn btn-cancel ob-btn" hover-class="btn-pressed" bindtap="onStep2Next">下一步 →</view>
+    <view wx:if="{{members.length === 0}}" class="ob-hint">请至少添加一位成员才能继续</view>
+  </block>
+
+  <!-- ============ Step 3 完成 ============ -->
+  <block wx:else>
+    <view class="ob-card done">
+      <view class="done-emoji">🎉</view>
+      <view class="done-title">设置完成！</view>
+      <view class="done-members">
+        <view class="done-member" wx:for="{{members}}" wx:key="id">
+          <view class="done-member-avatar" style="background: {{item.color}}">{{item.avatar}}</view>
+          <view class="done-member-name">{{item.name}}</view>
+        </view>
+      </view>
+      <view class="done-note">已为你预置：常用家务任务 · 奖励商店<br />每位成员自带心愿</view>
+      <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onFinish">开始使用 🎉</view>
+    </view>
+  </block>
+</view>
