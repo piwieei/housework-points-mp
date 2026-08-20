@@ -44,7 +44,7 @@
 }
 
 .wish-card-large-desc {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
   opacity: 0.65;
@@ -63,7 +63,8 @@
   height: 100%;
   background: #FFC93C;
   border-radius: 999px;
-  transition: width 0.3s;
+  transition: transform 0.3s;
+  transform-origin: left;
 }
 
 .wish-card-large-progress-text {
@@ -75,7 +76,7 @@
 }
 
 .wish-card-large-have { color: #1A1A1A; }
-.wish-card-large-target { color: #1A1A1A; opacity: 0.6; }
+.wish-card-large-target { color: #1A1A1A; opacity: 0.7; }
 
 .wish-achieve-btn-large {
   margin-top: 10px;
@@ -85,7 +86,7 @@
   border-radius: 999px;
   box-shadow: 3px 3px 0 #1A1A1A;
   color: #1A1A1A;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   padding: 10px 0;
 }
@@ -94,6 +95,7 @@
 .reward-list {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  grid-auto-rows: 1fr;  /* 同行卡片强制等高 */
   gap: 10px;
 }
 
@@ -135,15 +137,16 @@
 }
 
 .reward-card-sub {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 2px;
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
+  min-height: 34px;   /* 固定 2 行高度：描述 1 行/2 行时价格行都水平对齐 */
 }
 
 .reward-card-price {
@@ -152,6 +155,10 @@
   color: #E0A800;
   margin: 6px 0 8px;
   font-feature-settings: 'tnum';
+  text-align: center;       /* 价格居中，与兑换按钮风格一致 */
+  padding: 4px 0;
+  border-radius: 8px;
+  background: #FFF7E0;     /* 淡底背景，让价格更醒目 */
 }
 
 .btn-redeem-large {
@@ -161,9 +168,10 @@
   border-radius: 999px;
   box-shadow: 2px 2px 0 #1A1A1A;
   color: #1A1A1A;
-  font-size: 12px;
+  font-size: 16px;
   font-weight: 800;
   padding: 8px 0;
+  margin-top: auto;          /* 推到卡片底部，无论卡片多高都贴底对齐 */
 }
 
 .btn-redeem-large.disabled {
@@ -184,7 +192,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 /* 已达成心愿 */
@@ -222,10 +230,10 @@
 }
 
 .wish-achieved-date {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 2px;
 }
 
@@ -249,8 +257,8 @@
 }
 
 .icon-btn.small {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   font-size: 12px;
 }
 
@@ -268,3 +276,78 @@
 }
 
 .reward-lock-badge { z-index: 1; }
+
+/* ==================== 兑换成功反馈 ==================== */
+
+/* 兑换成功气泡（屏幕中上方、更大更醒目） */
+.redeem-bubbles {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1750;   /* 高于撒花层(1700)：全屏透明层若不盖住气泡，气泡会被完全遮挡 */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-top: 0;
+}
+
+.redeem-bubble {
+  margin: 6px 0;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 3px solid #1A1A1A;
+  background: #FFC93C;
+  color: #1A1A1A;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  white-space: nowrap;
+  max-width: 88%;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: redeemPop 1.3s ease-out forwards;
+}
+
+@keyframes redeemPop {
+  0%   { opacity: 0; transform: translateY(24px) scale(0.6); }
+  15%  { opacity: 1; transform: translateY(-6px) scale(1.08); }
+  30%  { transform: translateY(0) scale(1); }
+  75%  { opacity: 1; transform: translateY(-12px) scale(1); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.96); }
+}
+
+/* 撒花（兑换庆祝） */
+.confetti-layer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1700;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti-piece {
+  position: absolute;
+  animation: confettiFall 1.4s ease-out forwards;
+}
+
+@keyframes confettiFall {
+  0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(120px) rotate(320deg); opacity: 0; }
+}
+
+/* 心愿达成气泡（绿色成功变体，比兑换更醒目） */
+.redeem-bubble.achieve {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #1A1A1A;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  font-size: 19px;
+}

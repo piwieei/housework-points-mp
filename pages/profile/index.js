@@ -19,7 +19,10 @@ Page({
     quickAmount: '1',
     // 个人资料卡 + 三栏数据 + 手风琴
     menuOpen: 'members',
-    profile: { avatar: '👤', name: '', color: '#F3F4F6', balance: '0.0', levelBadge: '家务萌新', levelProgress: 0, levelText: '' },
+    profile: { avatar: '👤', avatarFile: '', name: '', color: '#F3F4F6', balance: '0.0', levelBadge: '家务萌新', levelProgress: 0, levelText: '' },
+    // 改昵称弹窗
+    editNameShow: false,
+    editNameValue: '',
     stats: { weekCheckin: 0, streak: 0, rank: '--' },
     modal: {
       show: false,
@@ -43,6 +46,8 @@ Page({
     memberEmojis: ['👤', '👨', '👩', '🧒', '👶', '👴', '👵', '🧑', '👦', '👧', '🧔', '👨‍🦰', '👩‍🦰', '🧑‍🦱', '👩‍🦱'],
     memberColors: ['#FF8B94', '#6CC3D5', '#F7DC6F', '#82E0AA', '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471'],
     toast: { show: false, text: '' },
+    memberModalShow: false,
+    memberModalEditId: '',
   },
 
   onShow() {
@@ -51,11 +56,6 @@ Page({
     }
     this.refreshMemberBar();
     this.render();
-    // 从首页"赚与罚＋"跳转而来：自动打开添加任务弹窗
-    if (getApp().globalData.openTaskModal) {
-      getApp().globalData.openTaskModal = false;
-      this.onAddTask();
-    }
     // 从成就/排行/奖励"成员栏＋"跳转而来：自动打开添加成员弹窗
     if (getApp().globalData.openMemberModal) {
       getApp().globalData.openMemberModal = false;
@@ -67,14 +67,16 @@ Page({
   refreshMemberBar() {
     const members = Store.getMembers();
     let sel = Store.getSelectedMemberId();
-    if (!sel || !members.find(m => m.id === sel)) {
-      sel = members.length ? members[0].id : '';
+    // 仅在 sel 为空（首次/冷启动）时回退第一个；不覆盖已有选择
+    if (!sel && members.length) {
+      sel = members[0].id;
       Store.setSelectedMemberId(sel);
     }
     this.setData({
       members: members.map(m => ({
         id: m.id,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
         balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -96,6 +98,7 @@ Page({
     const members = Store.getMembers().map(m => ({
       id: m.id,
       avatar: m.avatar,
+      avatarFile: m.avatarFile || '',
       name: m.name,
       color: m.color,
       balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -133,6 +136,7 @@ Page({
       const remain = Math.max(0, Math.ceil(threshold - earned));
       profile = {
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
         balance: Store.getMemberBalance(memberId).toFixed(1),
@@ -215,35 +219,26 @@ Page({
 
   // ==================== 成员 ====================
 
+  // 添加成员：打开 member-modal 组件（新增模式）
   onAddMember() {
-    this.openModal({
-      mode: 'member',
-      title: '添加成员',
-      name: '',
-      icon: '🧒',
-      color: '#FF8B94',
-      withIcon: true,
-      withColor: true,
-      emojis: this.data.memberEmojis,
-      colors: this.data.memberColors,
-    });
+    this.setData({ memberModalShow: true, memberModalEditId: '' });
   },
 
+  // 编辑成员：打开 member-modal 组件（编辑模式，回填数据）
   onEditMember(e) {
-    const m = Store.getMember(e.currentTarget.dataset.id);
-    if (!m) return;
-    this.openModal({
-      mode: 'member',
-      title: '编辑成员',
-      id: m.id,
-      name: m.name,
-      icon: m.avatar,
-      color: m.color,
-      withIcon: true,
-      withColor: true,
-      emojis: this.data.memberEmojis,
-      colors: this.data.memberColors,
-    });
+    const id = e && e.currentTarget && e.currentTarget.dataset.id;
+    if (!id) return;
+    this.setData({ memberModalShow: true, memberModalEditId: id });
+  },
+
+  onCloseMemberModal() {
+    this.setData({ memberModalShow: false });
+  },
+
+  onMemberSaved() {
+    this.setData({ memberModalShow: false });
+    this.refreshMemberBar();
+    this.render();
   },
 
   onDeleteMember(e) {
@@ -564,6 +559,79 @@ Page({
     this.onCloseModal();
     this.refreshMemberBar();
     this.render();
+  },
+
+  // ==================== 改头像（view 按钮 + wx.chooseMedia）====================
+  // 方案 A：改用 view 统一按钮宽度；自写 chooseMedia（相册/拍照）选图，
+  // 不再依赖 open-type="chooseAvatar"（该能力需 button 元素，导致宽度不一致）
+  onChooseAvatar() {
+    const memberId = this.data.selectedMemberId;
+    if (!memberId) return;
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: (res) => {
+        const tempPath = (res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath) || '';
+        if (!tempPath) {
+          this.showToast('未选择头像');
+          return;
+        }
+        // 保存到本地文件系统（永久路径，避免临时路径过期）
+        const fs = wx.getFileSystemManager();
+        const savedPath = `${wx.env.USER_DATA_PATH}/avatar_${memberId}_${Date.now()}.jpg`;
+        fs.saveFile({
+          tempFilePath: tempPath,
+          filePath: savedPath,
+          success: () => {
+            Store.updateMember(memberId, { avatarFile: savedPath });
+            this.setData({ 'profile.avatarFile': savedPath });
+            this.showToast('头像已更新');
+            this.render();
+            this.refreshMemberBar();
+          },
+          fail: () => {
+            // 本地保存失败时直接用临时路径（本次会话有效）
+            Store.updateMember(memberId, { avatarFile: tempPath });
+            this.setData({ 'profile.avatarFile': tempPath });
+            this.showToast('头像已更新');
+            this.render();
+            this.refreshMemberBar();
+          },
+        });
+      },
+      // 用户取消选择，无操作
+      fail: () => {},
+    });
+  },
+
+  // ==================== 改昵称 ====================
+  onEditName() {
+    const memberId = this.data.selectedMemberId;
+    if (!memberId) return;
+    this.setData({ editNameShow: true, editNameValue: this.data.profile.name || '' });
+  },
+
+  onCloseEditName() {
+    this.setData({ editNameShow: false });
+  },
+
+  onEditNameInput(e) {
+    this.setData({ editNameValue: e.detail.value });
+  },
+
+  onConfirmEditName() {
+    const memberId = this.data.selectedMemberId;
+    if (!memberId) return;
+    const name = (this.data.editNameValue || '').trim();
+    if (!name) { this.showToast('昵称不能为空'); return; }
+    if (name.length > 12) { this.showToast('昵称最多 12 个字'); return; }
+    Store.updateMember(memberId, { name });
+    this.setData({ editNameShow: false });
+    this.showToast('昵称已更新');
+    this.render();
+    this.refreshMemberBar();
   },
 
   // ==================== Toast ====================

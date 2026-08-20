@@ -51,7 +51,17 @@
     <view class="filter-row">
       <scroll-view scroll-x class="filter-scroll">
         <view class="filter-pill {{recordFilterMember === '' ? 'active' : ''}}" data-kind="member" data-val="" bindtap="onRecordFilter">全部成员</view>
-        <view class="filter-pill {{recordFilterMember === item.id ? 'active' : ''}}" wx:for="{{members}}" wx:key="id" data-kind="member" data-val="{{item.id}}" bindtap="onRecordFilter">{{item.avatar}} {{item.name}}</view>
+        <view class="filter-pill {{recordFilterMember === item.id ? 'active' : ''}}" wx:for="{{members}}" wx:key="id" data-kind="member" data-val="{{item.id}}" bindtap="onRecordFilter">
+          <member-avatar
+            avatar-class="filter-avatar"
+            src="{{item.avatarFile}}"
+            emoji="{{item.avatar}}"
+            color="{{item.color}}"
+            size="18px"
+            fontSize="10px"
+          />
+          <text>{{item.name}}</text>
+        </view>
       </scroll-view>
     </view>
     <view class="filter-row">
@@ -72,7 +82,16 @@
         <text class="record-group-summary">{{g.summary}}</text>
       </view>
       <view class="record-item" wx:for="{{g.items}}" wx:key="id">
-        <view class="record-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+        <member-avatar
+          avatar-class="record-avatar"
+          src="{{item.avatarFile}}"
+          emoji="{{item.avatar}}"
+          color="{{item.color}}"
+          bg="{{item.color}}22"
+          emojiColor="{{item.color}}"
+          size="34px"
+          fontSize="16px"
+        />
         <view class="record-content">
           <view class="record-text">
             <text class="record-member-name">{{item.memberName}}</text>

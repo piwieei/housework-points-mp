@@ -3,10 +3,14 @@
 }
 
 .member-bar-scroll {
-  display: flex;
+  display: flex;             /* flex 横排：成员 + ＋按钮 */
   gap: 10px;
+  overflow-x: auto;         /* CSS 横向滚动，避免 scroll-view 吞点击事件 */
   white-space: nowrap;
+  -webkit-overflow-scrolling: touch;  /* iOS 平滑滚动 */
+  scrollbar-width: none;    /* Firefox 隐藏滚动条 */
 }
+.member-bar-scroll::-webkit-scrollbar { display: none; }  /* Webkit 隐藏滚动条 */
 
 .member-chip {
   display: inline-flex;
@@ -50,12 +54,6 @@
   font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
-}
-
-.member-chip-balance {
-  font-size: 11px;
-  font-weight: 800;
-  color: #16A34A;
 }
 
 .member-chip-add {

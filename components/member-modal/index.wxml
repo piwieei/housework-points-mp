@@ -1,38 +1,43 @@
-<view wx:if="{{show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onClose">
-  <view class="modal" catchtap="noop">
-    <view class="modal-header">
-      <view class="modal-title">添加成员</view>
-      <view class="modal-close" bindtap="onClose">✕</view>
+<view wx:if="{{show}}" class="mm-overlay" catchtouchmove="noop" bindtap="onClose">
+  <view class="mm-modal" catchtap="noop">
+
+    <!-- 头部 -->
+    <view class="mm-header">
+      <view class="mm-title">{{editId ? '编辑成员' : '添加成员'}}</view>
+      <view class="mm-close" hover-class="btn-pressed" bindtap="onClose">✕</view>
     </view>
-    <view class="modal-body">
-      <view class="form-group">
-        <view class="form-label">名字</view>
-        <input class="form-input" placeholder="输入名字" value="{{name}}" bindinput="onName" />
-      </view>
-      <view class="form-group">
-        <view class="form-label">头像</view>
-        <view class="emoji-grid">
-          <view
-            class="emoji-cell {{avatar === item ? 'sel' : ''}}"
-            wx:for="{{memberEmojis}}" wx:key="index"
-            data-avatar="{{item}}" bindtap="onAvatar"
-          >{{item}}</view>
+
+    <scroll-view class="mm-body" scroll-y>
+
+      <!-- 大头像 + 📷 角标（点击选图） -->
+      <view class="mm-avatar-wrap">
+        <view class="mm-avatar" hover-class="btn-pressed" bindtap="onChooseAvatar">
+          <image wx:if="{{avatarFile}}" src="{{avatarFile}}" class="mm-avatar-img" mode="aspectFill" />
+          <text wx:else class="mm-avatar-emoji">{{avatar || '❓'}}</text>
+          <view class="mm-avatar-cam">📷</view>
         </view>
+        <view class="mm-avatar-hint">点击设置头像</view>
       </view>
-      <view class="form-group">
-        <view class="form-label">颜色</view>
-        <view class="color-grid">
-          <view
-            class="color-cell {{color === item ? 'sel' : ''}}"
-            wx:for="{{memberColors}}" wx:key="index"
-            style="background: {{item}}"
-            data-color="{{item}}" bindtap="onColor"
-          ></view>
-        </view>
+
+      <!-- 昵称 -->
+      <view class="mm-group">
+        <view class="mm-label">昵称</view>
+        <input
+          class="mm-input"
+          placeholder="例如：爷爷 / 小宝"
+          placeholder-class="mm-input-ph"
+          value="{{name}}"
+          maxlength="12"
+          bindinput="onName"
+        />
       </view>
+
+    </scroll-view>
+
+    <!-- 底部单按钮（居中） -->
+    <view class="mm-footer">
+      <view class="mm-btn mm-btn-save" hover-class="btn-pressed" bindtap="onSave">保存</view>
     </view>
-    <view class="modal-footer">
-      <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSave">保存</view>
-    </view>
+
   </view>
 </view>

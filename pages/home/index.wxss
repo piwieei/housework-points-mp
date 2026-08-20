@@ -9,7 +9,7 @@
 }
 
 .greeting-title {
-  font-size: 26px;
+  font-size: 24px;
   font-weight: 900;
   color: #1A1A1A;
   line-height: 1.3;
@@ -21,7 +21,7 @@
 }
 
 .greeting-subtitle {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #1A1A1A;
   opacity: 0.85;
@@ -55,10 +55,10 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 10px 16px;
-  border-radius: 14px;
+  padding: 10px 14px 10px 18px;
+  border-radius: 999px;          /* 药丸：与其他橘色 section 一致 */
   margin: 10px 0 4px;
-  font-size: 16px; /* 与「基础零花钱」section-header 标题一致 */
+  font-size: 18px;                /* 连续打卡标题（18px） */
   font-weight: 800;
   color: #1A1A1A;
   border: 2px solid #1A1A1A;
@@ -69,9 +69,9 @@
 .streak-active { background: #FFC93C; }
 .streak-broken { background: #FEE2E2; }
 
-.streak-flame { font-size: 18px; }
+.streak-flame { font-size: 20px; }
 .streak-flame.pulse { animation: flamePulse 1s ease-in-out infinite; }
-.streak-flame.broken { font-size: 18px; }
+.streak-flame.broken { font-size: 20px; }
 
 @keyframes flamePulse {
   0%, 100% { transform: scale(1); }
@@ -79,7 +79,7 @@
 }
 
 .streak-text { flex: 1; }
-.streak-best { font-size: 11px; font-weight: 700; opacity: 0.8; }
+.streak-best { font-size: 14px; font-weight: 800; opacity: 0.8; }  /* 与 section-badge 辅助字号 14px 统一 */
 
 /* 打卡条可点击：展开/收起日历 */
 .streak-pressed {
@@ -90,7 +90,7 @@
 /* 下拉三角：与「基础零花钱」collapse-arrow 样式一致 */
 .streak-arrow {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   transition: transform 0.2s;
   flex-shrink: 0;
 }
@@ -121,7 +121,7 @@
 }
 
 .overview-card-value {
-  font-size: 30px;
+  font-size: 28px;
   font-weight: 900;
   color: #1A1A1A;
   margin: 4px 0 2px;
@@ -132,7 +132,7 @@
 .overview-card-value.penalty { color: #DC2626; }
 
 .overview-card-sub {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
   opacity: 0.7;
@@ -150,7 +150,7 @@
 
 .wish-home-empty {
   text-align: center;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #1A1A1A;
   padding: 6px 0;
@@ -164,13 +164,13 @@
 }
 
 .wish-home-title {
-  font-size: 16px;        /* 与「基础零花钱」section-header 标题一致 */
+  font-size: 18px;        /* 心愿进度标题（18px） */
   font-weight: 800;
   color: #1A1A1A;
 }
 
 .wish-home-more {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #FF8A3D;
 }
@@ -207,13 +207,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
 .wish-home-item-content { flex: 1; min-width: 0; }
 .wish-home-item-name {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #1A1A1A;
   overflow: hidden;
@@ -234,7 +234,8 @@
   height: 100%;
   background: #FFC93C;
   border-radius: 999px;
-  transition: width 0.3s;
+  transition: transform 0.3s;
+  transform-origin: left;
 }
 
 .wish-home-progress-fill.complete { background: #16A34A; }
@@ -247,14 +248,14 @@
 }
 
 .wish-home-balance { font-size: 16px; font-weight: 900; color: #1A1A1A; }
-.wish-home-amount { font-size: 11px; font-weight: 700; color: #1A1A1A; opacity: 0.6; }
+.wish-home-amount { font-size: 12px; font-weight: 700; color: #1A1A1A; opacity: 0.7; }
 
 .wish-home-achieve-btn {
   background: #FFC93C;
   border: 2px solid #1A1A1A;
   border-radius: 999px;
   padding: 5px 14px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: #1A1A1A;
   box-shadow: 2px 2px 0 #1A1A1A;
@@ -286,7 +287,7 @@
 /* 基础零花钱 */
 .collapse-arrow {
   display: inline-block;
-  font-size: 10px;
+  font-size: 12px;
   transition: transform 0.2s;
 }
 
@@ -313,12 +314,12 @@
 
 .basic-task-row:last-child { border-bottom: none; }
 
-.basic-task-row.done .basic-task-name { opacity: 0.55; }
-.basic-task-row.done .basic-task-amount { opacity: 0.55; }
+.basic-task-row.done .basic-task-name { opacity: 0.7; }
+.basic-task-row.done .basic-task-amount { opacity: 0.7; }
 
 .basic-task-check {
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   border: 2px solid #1A1A1A;
   display: flex;
@@ -339,7 +340,7 @@
 
 .basic-task-check-mark {
   color: #FFFFFF;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   line-height: 1;
 }
@@ -369,7 +370,7 @@
 }
 
 .basic-task-amount {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 900;
   color: #F59E0B;
   font-feature-settings: 'tnum';
@@ -383,7 +384,7 @@
   text-align: center;
   padding: 13px 0;
   border-radius: 12px;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
   border: 2px solid #1A1A1A;
   box-sizing: border-box;
@@ -404,7 +405,7 @@
 
 .basic-claim-btn.claimed {
   background: #4ADE80;
-  color: #FFFFFF;
+  color: #1A1A1A;
   box-shadow: none;
   border-color: #1A1A1A;
 }
@@ -467,14 +468,13 @@
 
 .earn-row-name {
   flex: 1;
-  font-size: 13px;
+  min-width: 0;
+  font-size: 14px;
   font-weight: 700;
   color: #1A1A1A;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
   overflow: hidden;
-  word-break: break-all;
+  text-overflow: ellipsis;
+  white-space: nowrap;   /* 单行截断，保证所有任务卡同高对齐 */
 }
 
 .earn-row-amount {
@@ -491,44 +491,53 @@
 
 .earn-empty {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   color: #1A1A1A;
-  opacity: 0.55;
+  opacity: 0.7;
   padding: 10px 0;
 }
 
 /* 今日动态 */
 .today-feed { margin-bottom: 8px; }
 
-.feed-item {
+/* 今日动态：双列紧凑卡（绿勾 + 任务名） */
+.feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.feed-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.85);
+  background: #FFFFFF;
   border: 2px solid #1A1A1A;
   border-radius: 12px;
   padding: 8px 10px;
-  margin-bottom: 8px;
   box-shadow: 2px 2px 0 #1A1A1A;
+  min-width: 0;
 }
 
-.feed-icon {
-  width: 32px;
-  height: 32px;
+.feed-check {
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
-  background: #F3F4F6;
-  border: 2px solid #1A1A1A;
+  background: #16A34A;
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 900;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 15px;
   flex-shrink: 0;
+  line-height: 1;
 }
 
-.feed-content { flex: 1; min-width: 0; }
-
 .feed-name {
-  font-size: 13px;
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
   font-weight: 700;
   color: #1A1A1A;
   overflow: hidden;
@@ -536,12 +545,10 @@
   white-space: nowrap;
 }
 
-.feed-time { font-size: 10px; font-weight: 600; color: #1A1A1A; opacity: 0.6; }
-
 .feed-amount {
+  flex-shrink: 0;
   font-size: 14px;
   font-weight: 900;
-  flex-shrink: 0;
   font-feature-settings: 'tnum';
 }
 
@@ -568,7 +575,8 @@
   border-radius: 20px;
   box-shadow: 6px 6px 0 #1A1A1A;
   padding: 26px 32px;
-  width: 280px;
+  width: 84vw;
+  max-width: 280px;
   text-align: center;
   animation: popIn 0.25s ease;
 }
@@ -593,7 +601,7 @@
 }
 
 .basic-claim-toast-desc {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: #1A1A1A;
   opacity: 0.7;
@@ -619,7 +627,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: none;
+  /* 不设 pointer-events: none：否则会阻断子元素按钮的 hit test（webview 已知坑） */
 }
 
 .ach-toast-card {
@@ -628,7 +636,8 @@
   border-radius: 20px;
   box-shadow: 6px 6px 0 #1A1A1A;
   padding: 20px 28px;
-  width: 260px;
+  width: 82vw;
+  max-width: 260px;
   text-align: center;
   animation: popIn 0.25s ease;
 }
@@ -666,11 +675,14 @@
 }
 
 .ach-toast-btn {
-  width: 160px;            /* 紧凑：只包住文字 */
+  width: 180px;            /* 紧凑包住文字，足够点击热区 */
   display: flex;
   align-items: center;
   justify-content: center;
   margin: 6px auto 0;       /* 水平居中 */
+  position: relative;       /* 提高层级，确保不被同 overlay 其他元素遮挡 */
+  z-index: 1;
+  pointer-events: auto;     /* 显式确保可点击 */
 }
 
 /* ==================== 撒花 ==================== */
@@ -736,4 +748,113 @@
 .color-cell.sel {
   box-shadow: 0 0 0 3px #FFFFFF, 3px 3px 0 #1A1A1A;
   transform: translate(-1px, -1px);
+}
+
+/* ==================== 首页橘色药丸标题放大（覆盖全局 16px → 18px） ==================== */
+.section-header-title {
+  font-size: 18px;   /* 基础零花钱 / 赚与罚 药丸标题：与连续打卡、心愿进度同档 */
+}
+
+/* ==================== 赚与罚 / 今日动态 折叠 ==================== */
+.earn-penalty-grid.collapsed { display: none; }
+.today-feed.collapsed { display: none; }
+
+/* ==================== 任务打卡获得感反馈 ==================== */
+
+/* ① 任务行按压弹性 */
+.earn-row { transition: transform 0.12s ease; }
+.row-pressed { transform: scale(0.94); }
+
+/* ② 金币气泡（点击位置上方飘浮） */
+.coin-bubbles {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;   /* 不拦截任何触摸 */
+  z-index: 1750;          /* 高于撒花层(1700)，防止被全屏透明层遮挡 */
+}
+
+.coin-bubble {
+  position: absolute;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid #16A34A;
+  background: #DCFCE7;
+  color: #166534;
+  font-size: 15px;
+  font-weight: 900;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.25);
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+  animation: bubbleUp 0.9s ease-out forwards;
+}
+
+.coin-bubble.penalty {
+  border-color: #DC2626;
+  background: #FEE2E2;
+  color: #B91C1C;
+}
+
+@keyframes bubbleUp {
+  0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.5); }
+  15%  { opacity: 1; transform: translate(-50%, -100%) scale(1.15); }
+  30%  { transform: translate(-50%, -130%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -280%) scale(1); }
+}
+
+/* ③ 余额闪动（到账瞬间金色放大） */
+.overview-card-value { transition: transform 0.15s ease, color 0.15s ease; }
+.overview-card-value.flash {
+  transform: scale(1.25);
+  color: #F59E0B !important;   /* 金色，覆盖 earn/penalty 颜色 */
+}
+
+/* ==================== 心愿达成气泡（与奖励页一致） ==================== */
+.redeem-bubbles {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1750;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.redeem-bubble {
+  margin: 6px 0;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 3px solid #1A1A1A;
+  background: #FFC93C;
+  color: #1A1A1A;
+  font-size: 18px;
+  font-weight: 900;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  white-space: nowrap;
+  max-width: 88%;
+  text-align: center;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  animation: redeemPop 1.3s ease-out forwards;
+}
+
+.redeem-bubble.achieve {
+  background: #16A34A;
+  color: #FFFFFF;
+  border-color: #1A1A1A;
+  font-size: 19px;
+}
+
+@keyframes redeemPop {
+  0%   { opacity: 0; transform: translateY(24px) scale(0.6); }
+  15%  { opacity: 1; transform: translateY(-6px) scale(1.08); }
+  30%  { transform: translateY(0) scale(1); }
+  75%  { opacity: 1; transform: translateY(-12px) scale(1); }
+  100% { opacity: 0; transform: translateY(-40px) scale(0.96); }
 }

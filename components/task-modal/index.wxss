@@ -42,8 +42,8 @@
 }
 
 .modal-close {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -56,15 +56,15 @@
 
 .modal-body {
   padding: 16px 18px;
-  flex: 1;
-  min-height: 0;
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 75vh;
+  overflow: hidden;
 }
 
 .modal-footer {
   flex-shrink: 0;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 18px calc(12px + 50px + env(safe-area-inset-bottom));
   border-top: 2px solid #1A1A1A;
   background: #FFFFFF;
   display: flex;
@@ -125,14 +125,13 @@
 }
 
 .emoji-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 6px;
 }
 
 .emoji-cell {
-  width: 40px;
-  height: 40px;
+  aspect-ratio: 1 / 1;
   border-radius: 10px;
   border: 2px solid #1A1A1A;
   background: #F3F4F6;

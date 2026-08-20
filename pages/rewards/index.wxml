@@ -29,11 +29,11 @@
     </view>
     <view class="wish-card-large-progress">
       <view class="wish-card-large-progress-bar">
-        <view class="wish-card-large-progress-fill" style="width: {{item.pct}}%"></view>
+        <view class="wish-card-large-progress-fill" style="transform: scaleX({{item.pct / 100}}); transform-origin: left"></view>
       </view>
       <view class="wish-card-large-progress-text">
         <text class="wish-card-large-have">¥{{item.saved}}</text>
-        <text class="wish-card-large-target"> / ¥{{item.target}} · {{item.pct}}% to go!</text>
+        <text class="wish-card-large-target"> / ¥{{item.target}} · 还差 {{item.pct}}%</text>
       </view>
     </view>
     <view wx:if="{{item.achievable}}" class="wish-achieve-btn-large" hover-class="btn-pressed" data-wish-id="{{item.id}}" bindtap="onAchieveWish">🎉 达成心愿！</view>
@@ -63,7 +63,7 @@
         hover-class="{{item.affordable ? 'btn-pressed' : ''}}"
         data-reward-id="{{item.id}}"
         bindtap="onRedeem"
-      >{{item.affordable ? '兑换 (Redeem)' : '余额不足'}}</view>
+      >{{item.affordable ? '兑换' : '余额不足'}}</view>
       <view wx:if="{{!item.affordable}}" class="reward-lock-badge">🔒</view>
     </view>
   </view>
@@ -91,7 +91,7 @@
         <view class="modal-title">{{modal.title}}</view>
         <view class="modal-close" bindtap="onCloseModal">✕</view>
       </view>
-      <view class="modal-body">
+      <scroll-view class="modal-body" scroll-y>
         <view class="form-group">
           <view class="form-label">名称</view>
           <input class="form-input" placeholder="输入名称" value="{{modal.name}}" bindinput="onModalName" />
@@ -110,11 +110,25 @@
             <view class="emoji-cell {{modal.icon === item ? 'sel' : ''}}" wx:for="{{modal.emojis}}" wx:key="index" data-icon="{{item}}" bindtap="onModalIcon">{{item}}</view>
           </view>
         </view>
-      </view>
+      </scroll-view>
       <view class="modal-footer">
         <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
       </view>
     </view>
+  </view>
+
+  <!-- 兑换/达成成功气泡 -->
+  <view class="redeem-bubbles">
+    <view class="redeem-bubble {{item.cls}}" wx:for="{{redeemBubbles}}" wx:key="id">{{item.text}}</view>
+  </view>
+
+  <!-- 撒花（兑换庆祝） -->
+  <view wx:if="{{confetti.show}}" class="confetti-layer">
+    <text
+      wx:for="{{confetti.pieces}}" wx:key="index"
+      class="confetti-piece"
+      style="left: {{item.left}}%; top: {{item.top}}%; animation-delay: {{item.delay}}s; font-size: {{item.size}}px"
+    >{{item.emoji}}</text>
   </view>
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>

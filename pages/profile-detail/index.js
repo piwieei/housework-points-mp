@@ -22,7 +22,6 @@ Page({
     title: '成员管理',
     members: [],
     tasks: [],
-    basicTasks: [],
     wishes: [],
     rewards: [],
     currentMember: null,
@@ -35,6 +34,10 @@ Page({
     penaltyTasks: [],
     searchResults: [],
     scrollIntoId: '',
+    // 奖励设置（心愿/奖品两栏，复用任务管理布局）
+    wishList: [],
+    prizeList: [],
+    basicDisplay: [],
     selectedMemberId: '',
     modal: {
       show: false,
@@ -58,13 +61,23 @@ Page({
     memberEmojis: ['👤', '👨', '👩', '🧒', '👶', '👴', '👵', '🧑', '👦', '👧', '🧔', '👨‍🦰', '👩‍🦰', '🧑‍🦱', '👩‍🦱'],
     memberColors: ['#FF8B94', '#6CC3D5', '#F7DC6F', '#82E0AA', '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471'],
     toast: { show: false, text: '' },
+    memberModalShow: false,
+    memberModalEditId: '',
+    // 用户反馈
+    feedbackContent: '',
+    feedbackList: [],
+    feedbackListShow: false,
   },
 
   onLoad(options) {
     const type = options.type || 'members';
+    // 奖励设置默认选中"心愿"分类（与任务管理共用 activeCat）
+    const initCat = type === 'rewards' ? '心愿' : '赚钱';
     this.setData({
       type,
       title: TYPE_TITLE[type] || '详情',
+      activeCat: initCat,
+      searchKeyword: '',
       selectedMemberId: Store.getSelectedMemberId(),
     });
     wx.setNavigationBarTitle({ title: this.data.title });
@@ -81,12 +94,13 @@ Page({
           return {
             id: m.id,
             avatar: m.avatar,
+            avatarFile: m.avatarFile || '',
             name: m.name,
             color: m.color,
             balance: Store.getMemberBalance(m.id).toFixed(1),
             levelBadge: earned >= 100 ? '家务小帮手' : '家务萌新',
-            role: getMemberRole(m.name).text,
-            roleCls: getMemberRole(m.name).cls,
+            role: getMemberRole(m).text,
+            roleCls: getMemberRole(m).cls,
           };
         }),
       });
@@ -108,22 +122,38 @@ Page({
       // 渲染完成后重新测量赚钱段高度（用于滚动联动）
       setTimeout(() => this._measureSections(), 120);
     } else if (type === 'basic') {
+      const kw = (this.data.searchKeyword || '').trim();
+      const all = Store.getBasicTasks().map(t => ({ id: t.id, icon: t.icon, name: t.name }));
       this.setData({
-        basicTasks: Store.getBasicTasks().map(t => ({ id: t.id, icon: t.icon, name: t.name })),
+        basicDisplay: kw ? all.filter(t => t.name.includes(kw)) : all,
+        baseAmount: Store.getSettings().weeklyBaseAmount,
       });
     } else if (type === 'rewards') {
-      this.setData({
-        wishes: Store.getWishesByMember(memberId).map(w => ({
+      const kw = (this.data.searchKeyword || '').trim();
+      // 已达成并领取的心愿不再显示（与 rewards 页口径一致）
+      const achievedIds = new Set(Store.getWishAchievementsByMember(memberId).map(a => a.wishId));
+      const wishList = Store.getWishesByMember(memberId)
+        .filter(w => !achievedIds.has(w.id))
+        .map(w => ({
           id: w.id, icon: w.icon, name: w.name,
           targetAmount: (w.targetAmount || 0).toFixed(1),
-        })),
-        rewards: Store.getRewards().map(r => ({
-          id: r.id, icon: r.icon, name: r.name,
-          amount: (r.amount || 0).toFixed(1),
-        })),
-      });
+        }));
+      const prizeList = Store.getRewards().map(r => ({
+        id: r.id, icon: r.icon, name: r.name,
+        amount: (r.amount || 0).toFixed(1),
+      }));
+      if (kw) {
+        const searchResults = [
+          ...wishList.filter(w => w.name.includes(kw)).map(w => ({ ...w, kind: 'wish', metaText: `目标 ¥${w.targetAmount}` })),
+          ...prizeList.filter(p => p.name.includes(kw)).map(p => ({ ...p, kind: 'reward', metaText: `兑换 ¥${p.amount}` })),
+        ];
+        this.setData({ searchResults });
+      } else {
+        this.setData({ wishList, prizeList });
+      }
+      setTimeout(() => this._measureRewardSections(), 120);
     } else if (type === 'settings') {
-      this.setData({ baseAmount: Store.getSettings().weeklyBaseAmount });
+      // 每日基础零花钱已迁移至 basic 页（onEditBaseAmount 复用）
     }
   },
 
@@ -144,35 +174,25 @@ Page({
 
   // ============ 成员 ============
 
+  // 添加成员：打开 member-modal 组件（新增模式）
   onAddMember() {
-    this.openModal({
-      mode: 'member',
-      title: '添加成员',
-      name: '',
-      icon: '🧒',
-      color: '#FF8B94',
-      withIcon: true,
-      withColor: true,
-      emojis: this.data.memberEmojis,
-      colors: this.data.memberColors,
-    });
+    this.setData({ memberModalShow: true, memberModalEditId: '' });
   },
 
+  // 编辑成员：打开 member-modal 组件（编辑模式，回填数据）
   onEditMember(e) {
-    const m = Store.getMember(e.currentTarget.dataset.id);
-    if (!m) return;
-    this.openModal({
-      mode: 'member',
-      title: '编辑成员',
-      id: m.id,
-      name: m.name,
-      icon: m.avatar,
-      color: m.color,
-      withIcon: true,
-      withColor: true,
-      emojis: this.data.memberEmojis,
-      colors: this.data.memberColors,
-    });
+    const id = e && e.currentTarget && e.currentTarget.dataset.id;
+    if (!id) return;
+    this.setData({ memberModalShow: true, memberModalEditId: id });
+  },
+
+  onCloseMemberModal() {
+    this.setData({ memberModalShow: false });
+  },
+
+  onMemberSaved() {
+    this.setData({ memberModalShow: false });
+    this.render();
   },
 
   onDeleteMember(e) {
@@ -300,7 +320,17 @@ Page({
     });
   },
 
-  // ============ 基础任务 ============
+  // ============ 基础任务（搜索 + 编辑 + 删除 + 新增） ============
+
+  onBasicSearch(e) {
+    this.setData({ searchKeyword: e.detail.value });
+    this.render();
+  },
+
+  onBasicClearSearch() {
+    this.setData({ searchKeyword: '' });
+    this.render();
+  },
 
   onAddBasicTask() {
     this.openModal({
@@ -308,6 +338,20 @@ Page({
       title: '添加基础任务',
       name: '',
       icon: '✅',
+      withIcon: true,
+      emojis: BASIC_EMOJIS,
+    });
+  },
+
+  onEditBasicTask(e) {
+    const t = Store.getBasicTask(e.currentTarget.dataset.id);
+    if (!t) return;
+    this.openModal({
+      mode: 'basic',
+      title: '编辑基础任务',
+      id: t.id,
+      name: t.name,
+      icon: t.icon,
       withIcon: true,
       emojis: BASIC_EMOJIS,
     });
@@ -326,6 +370,72 @@ Page({
         this.render();
       },
     });
+  },
+
+  // ============ 奖励设置（搜索 + 心愿/奖品两栏联动） ============
+
+  onRewardSearch(e) {
+    this.setData({ searchKeyword: e.detail.value });
+    this.render();
+  },
+
+  onRewardClearSearch() {
+    this.setData({ searchKeyword: '' });
+    this.render();
+  },
+
+  // 点击左侧分类 → 右侧平滑滚动到对应分段
+  onSelectRewardCat(e) {
+    const cat = e.currentTarget.dataset.cat;
+    this.setData({ activeCat: cat });
+    const id = cat === '奖品' ? 'cat-prize' : 'cat-wish';
+    this.setData({ scrollIntoId: '' });
+    setTimeout(() => this.setData({ scrollIntoId: id }), 60);
+  },
+
+  // 右侧滚动 → 联动点亮左侧
+  onRewardScroll(e) {
+    const top = e.detail.scrollTop;
+    if (this._wishH === undefined) return;
+    const target = top >= this._wishH - 5 ? '奖品' : '心愿';
+    if (target !== this.data.activeCat) {
+      this.setData({ activeCat: target });
+    }
+  },
+
+  // 测量心愿段高度（用于滚动联动判断）
+  _measureRewardSections() {
+    wx.createSelectorQuery()
+      .in(this)
+      .select('#cat-wish')
+      .boundingClientRect(rect => {
+        if (rect && rect.height > 0) this._wishH = rect.height;
+      })
+      .exec();
+  },
+
+  // 搜索结果行编辑：按 kind 分发
+  onEditSearchItem(e) {
+    const id = e.currentTarget.dataset.wishId;
+    const found = this.data.searchResults.find(x => x.id === id);
+    if (!found) return;
+    if (found.kind === 'reward') {
+      this.onEditReward({ currentTarget: { dataset: { rewardId: id } } });
+    } else {
+      this.onEditWish({ currentTarget: { dataset: { wishId: id } } });
+    }
+  },
+
+  // 搜索结果行删除：按 kind 分发
+  onDeleteSearchItem(e) {
+    const id = e.currentTarget.dataset.wishId;
+    const found = this.data.searchResults.find(x => x.id === id);
+    if (!found) return;
+    if (found.kind === 'reward') {
+      this.onDeleteReward({ currentTarget: { dataset: { rewardId: id } } });
+    } else {
+      this.onDeleteWish({ currentTarget: { dataset: { wishId: id } } });
+    }
   },
 
   // ============ 心愿 ============
@@ -535,6 +645,48 @@ Page({
     this.render();
   },
 
+  // ==================== 用户反馈 ====================
+
+  onFeedbackInput(e) {
+    this.setData({ feedbackContent: e.detail.value });
+  },
+
+  // 提交反馈（全局共享，不按成员隔离）
+  onSubmitFeedback() {
+    const content = (this.data.feedbackContent || '').trim();
+    if (!content) {
+      this.showToast('请先输入反馈内容');
+      return;
+    }
+    Store.addFeedback({ content });
+    this.setData({ feedbackContent: '' });
+    this.showToast('感谢你的反馈！❤️');
+  },
+
+  // 我的反馈列表
+  onShowMyFeedbacks() {
+    const list = Store.getFeedbacks()
+      .slice()
+      .reverse()
+      .map(f => ({
+        id: f.id,
+        content: f.content,
+        dateText: this._formatDate(f.createdAt),
+      }));
+    this.setData({ feedbackList: list, feedbackListShow: true });
+  },
+
+  onCloseFeedbackList() {
+    this.setData({ feedbackListShow: false });
+  },
+
+  _formatDate(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  },
+
   showToast(text) {
     this.setData({ toast: { show: true, text } });
     if (this._t) clearTimeout(this._t);
@@ -544,9 +696,10 @@ Page({
   noop() {},
 });
 
-// 成员身份标签（根据名字关键字）
-function getMemberRole(name) {
-  if (/宝贝|小宝|宝宝|小宝|娃|仔|崽/.test(name)) return { text: '宝贝', cls: 'role-baby' };
+// 成员身份标签（按名字关键字推断，纯展示用）
+function getMemberRole(m) {
+  const name = (m && m.name) || '';
+  if (/宝贝|小宝|宝宝|娃|仔|崽/.test(name)) return { text: '宝贝', cls: 'role-baby' };
   if (/爷爷|奶奶|姥爷|姥姥|外公|外婆/.test(name)) return { text: '长辈', cls: 'role-elder' };
   return { text: '家人', cls: 'role-family' };
 }

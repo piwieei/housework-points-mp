@@ -1,0 +1,7 @@
+<view
+  class="member-avatar avatar-class"
+  style="width: {{size}}; height: {{size}}; background: {{src ? '#FFFFFF' : (bg || color)}}; font-size: {{fontSize}};"
+>
+  <image wx:if="{{src}}" src="{{src}}" class="member-avatar-img" mode="aspectFill" />
+  <text wx:else class="member-avatar-emoji" style="color: {{emojiColor}};">{{emoji}}</text>
+</view>

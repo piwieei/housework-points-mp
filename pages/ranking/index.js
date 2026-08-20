@@ -23,14 +23,16 @@ Page({
   refreshMemberBar() {
     const members = Store.getMembers();
     let sel = Store.getSelectedMemberId();
-    if (!sel || !members.find(m => m.id === sel)) {
-      sel = members.length ? members[0].id : '';
+    // 仅在 sel 为空（首次/冷启动）时回退第一个；不覆盖已有选择（避免把用户在其他 Tab 的选择冲掉）
+    if (!sel && members.length) {
+      sel = members[0].id;
       Store.setSelectedMemberId(sel);
     }
     this.setData({
       members: members.map(m => ({
         id: m.id,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
         balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -97,6 +99,7 @@ Page({
         rank: i + 1,
         isFirst: i === 0,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         color: m.color,
         name: m.name,
         weekEarned,
@@ -116,6 +119,7 @@ Page({
     const memberStats = stats.memberStats.map(m => ({
       id: m.id,
       avatar: m.avatar,
+      avatarFile: m.avatarFile || '',
       color: m.color,
       name: m.name,
       earned: m.earned,

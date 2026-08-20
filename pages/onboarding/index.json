@@ -1,4 +1,6 @@
 {
   "navigationBarTitleText": "新手设置",
-  "usingComponents": {}
+  "usingComponents": {
+    "member-avatar": "/components/member-avatar/index"
+  }
 }

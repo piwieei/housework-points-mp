@@ -22,7 +22,14 @@
     <!-- 已创建成员 -->
     <view wx:if="{{members.length > 0}}" class="ob-member-preview">
       <view class="ob-preview-item" wx:for="{{members}}" wx:key="id">
-        <view class="ob-preview-avatar" style="background: {{item.color}}">{{item.avatar}}</view>
+        <member-avatar
+          avatar-class="ob-preview-avatar"
+          src="{{item.avatarFile}}"
+          emoji="{{item.avatar}}"
+          color="{{item.color}}"
+          size="32px"
+          fontSize="16px"
+        />
         <view class="ob-preview-name">{{item.name}}</view>
       </view>
     </view>
@@ -80,7 +87,14 @@
       <view class="done-title">设置完成！</view>
       <view class="done-members">
         <view class="done-member" wx:for="{{members}}" wx:key="id">
-          <view class="done-member-avatar" style="background: {{item.color}}">{{item.avatar}}</view>
+          <member-avatar
+            avatar-class="done-member-avatar"
+            src="{{item.avatarFile}}"
+            emoji="{{item.avatar}}"
+            color="{{item.color}}"
+            size="52px"
+            fontSize="26px"
+          />
           <view class="done-member-name">{{item.name}}</view>
         </view>
       </view>

@@ -1,5 +1,7 @@
 const Store = require('../../utils/store.js');
 
+const CONFETTI_EMOJIS = ['🎉', '🎊', '⭐', '✨', '💛', '🧡', '🎈', '🌟'];
+
 const ICON_COLORS = [
   '#FFD93D', '#6CC3D5', '#F7B267', '#82E0AA',
   '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471',
@@ -30,6 +32,9 @@ Page({
       amountLabel: '金额',
     },
     toast: { show: false, text: '' },
+    // 兑换成功反馈
+    redeemBubbles: [],
+    confetti: { show: false, pieces: [] },
   },
 
   onShow() {
@@ -47,6 +52,7 @@ Page({
       members: Store.getMembers().map(m => ({
         id: m.id,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
         balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -142,8 +148,9 @@ Page({
   ensureMember() {
     const members = Store.getMembers();
     let sel = Store.getSelectedMemberId();
-    if (!sel || !members.find(m => m.id === sel)) {
-      sel = members.length ? members[0].id : '';
+    // 仅在 sel 为空（首次/冷启动）时回退第一个；不覆盖已有选择
+    if (!sel && members.length) {
+      sel = members[0].id;
       Store.setSelectedMemberId(sel);
     }
     return sel;
@@ -159,8 +166,11 @@ Page({
       this.showToast(result.error);
       return;
     }
-    const member = Store.getMember(memberId);
-    this.showToast(`🎉 ${member ? member.name : ''} 达成了「${wish.name}」！`);
+    // 心愿达成：绿色气泡 + 20 片撒花 + 震动 + 三音琶音（全场最隆重）
+    this.showRedeemBubble(`🏆 心愿达成！「${wish.name}」`, 'achieve');
+    this.showConfetti(20);
+    wx.vibrateShort({ type: 'medium' });
+    this.playAchieveSound();
     this.render();
     this.checkAchievements();
   },
@@ -175,10 +185,71 @@ Page({
       this.showToast(result.error || '兑换失败');
       return;
     }
-    const member = Store.getMember(memberId);
-    this.showToast(`🎁 ${member ? member.name : ''} 兑换了「${reward.name}」`);
+    // 兑换成功：气泡 + 撒花 + 震动 + 音效（隆重庆祝）
+    this.showRedeemBubble(`🎁 兑换成功！已领取「${reward.name}」`);
+    this.showConfetti();
+    wx.vibrateShort({ type: 'medium' });
+    this.playRedeemSound();
     this.render();
     this.checkAchievements();
+  },
+
+  // 兑换/达成成功气泡（屏幕中部上方飘浮；cls: 'redeem' 黄 / 'achieve' 绿）
+  showRedeemBubble(text, cls) {
+    const id = `rb_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const bubbles = [...this.data.redeemBubbles, { id, text, cls: cls || 'redeem' }].slice(-2);
+    this.setData({ redeemBubbles: bubbles });
+    setTimeout(() => {
+      this.setData({ redeemBubbles: this.data.redeemBubbles.filter(b => b.id !== id) });
+    }, 1300);
+  },
+
+  // 兑换音效（"叮-咚"双音，区别于金币单音）
+  playRedeemSound() {
+    if (!this._redeemSound) {
+      this._redeemSound = wx.createInnerAudioContext();
+      this._redeemSound.src = '/assets/sound/redeem.wav';
+      this._redeemSound.volume = 0.9;
+    }
+    try {
+      this._redeemSound.stop();
+      this._redeemSound.play();
+    } catch (err) {
+      // 忽略未初始化异常
+    }
+  },
+
+  // 心愿达成音效（C6→E6→G6 三音琶音，最隆重）
+  playAchieveSound() {
+    if (!this._achieveSound) {
+      this._achieveSound = wx.createInnerAudioContext();
+      this._achieveSound.src = '/assets/sound/achieve.wav';
+      this._achieveSound.volume = 0.9;
+    }
+    try {
+      this._achieveSound.stop();
+      this._achieveSound.play();
+    } catch (err) {
+      // 忽略未初始化异常
+    }
+  },
+
+  // 撒花（count 控制片数：兑换 16 / 心愿达成 20）
+  showConfetti(count) {
+    const n = count || 16;
+    const pieces = [];
+    for (let i = 0; i < n; i++) {
+      pieces.push({
+        left: (5 + Math.random() * 90).toFixed(1),
+        top: (10 + Math.random() * 50).toFixed(1),
+        delay: (Math.random() * 0.4).toFixed(2),
+        size: 18 + Math.floor(Math.random() * 20),
+        emoji: CONFETTI_EMOJIS[Math.floor(Math.random() * CONFETTI_EMOJIS.length)],
+      });
+    }
+    this.setData({ confetti: { show: true, pieces } });
+    if (this._confettiTimer) clearTimeout(this._confettiTimer);
+    this._confettiTimer = setTimeout(() => this.setData({ 'confetti.show': false }), 1800);
   },
 
   checkAchievements() {

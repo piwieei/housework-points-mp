@@ -25,6 +25,7 @@ const Store = {
     STREAKS: 'hw2_streaks',
     ACHIEVEMENTS: 'hw2_achievements',
     SELECTED_MEMBER: 'hw2_selected_member',
+    FEEDBACKS: 'hw2_feedbacks',
   },
 
   // ==================== 基础工具 ====================
@@ -110,13 +111,14 @@ const Store = {
     return this.getMembers().find(m => m.id === id) || null;
   },
 
-  addMember({ name, avatar, color }) {
+  addMember({ name, avatar, color, avatarFile }) {
     const members = this.getMembers();
     const member = {
       id: this._uid(),
       name: name.trim(),
       avatar: avatar || '👤',
       color: color || this._pickColor(members.length),
+      avatarFile: avatarFile || '',
       createdAt: this._nowISO(),
     };
     members.push(member);
@@ -473,7 +475,8 @@ const Store = {
 
   // 某成员的心愿（兼容老数据：无 memberId 的心愿视为公共可见）
   getWishesByMember(memberId) {
-    return this.getWishes().filter(w => !w.memberId || w.memberId === memberId);
+    // 严格按 memberId 过滤（无 memberId 的遗留心愿不再被所有成员看到，避免数据串台）
+    return this.getWishes().filter(w => w.memberId === memberId);
   },
 
   getWish(id) {
@@ -1081,6 +1084,24 @@ const Store = {
     this.addReward({ name: '买冷饮零食', icon: '🍦', amount: 5, description: '5元/份，先动零食加扣1元' });
     this.addReward({ name: '选购新玩具绘本', icon: '🧸', amount: 10, description: '按实际价格结算，自己支付更珍惜' });
     this.addReward({ name: '游戏时间1小时', icon: '🎮', amount: 10, description: '玩游戏或看动画1小时' });
+  },
+
+  // ==================== 用户反馈（全局共享，不按成员隔离） ====================
+
+  getFeedbacks() {
+    return this._read(this.KEYS.FEEDBACKS);
+  },
+
+  addFeedback({ content }) {
+    const feedbacks = this.getFeedbacks();
+    const feedback = {
+      id: this._uid(),
+      content: (content || '').trim(),
+      createdAt: this._nowISO(),
+    };
+    feedbacks.push(feedback);
+    this._write(this.KEYS.FEEDBACKS, feedbacks);
+    return feedback;
   },
 };
 

@@ -1,14 +1,20 @@
 <view class="member-bar">
-  <scroll-view scroll-x class="member-bar-scroll" show-scrollbar="{{false}}">
+  <view class="member-bar-scroll">
     <view
       class="member-chip {{selected === item.id ? 'active' : ''}}"
       wx:for="{{members}}" wx:key="id"
       data-id="{{item.id}}" bindtap="onSelect"
     >
-      <view class="member-chip-avatar" style="background: {{item.color}}">{{item.avatar}}</view>
+      <member-avatar
+        avatar-class="member-chip-avatar"
+        src="{{item.avatarFile}}"
+        emoji="{{item.avatar}}"
+        color="{{item.color}}"
+        size="{{selected === item.id ? '48px' : '40px'}}"
+        fontSize="{{selected === item.id ? '24px' : '20px'}}"
+      />
       <view class="member-chip-name">{{item.name}}</view>
-      <view class="member-chip-balance">¥{{item.balance}}</view>
     </view>
     <view class="member-chip-add" bindtap="onAdd">＋</view>
-  </scroll-view>
+  </view>
 </view>

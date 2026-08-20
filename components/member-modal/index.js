@@ -3,21 +3,31 @@ const Store = require('../../utils/store.js');
 Component({
   properties: {
     show: { type: Boolean, value: false },
+    // 传入成员 id 则进入编辑模式（回填数据）；空 = 新增
+    editId: { type: String, value: '' },
   },
 
   data: {
     name: '',
-    avatar: '🧒',
-    color: '#FF8B94',
-    memberEmojis: ['👤', '👨', '👩', '🧒', '👶', '👴', '👵', '🧑', '👦', '👧', '🧔', '👨‍🦰', '👩‍🦰', '🧑‍🦱', '👩‍🦱'],
-    memberColors: ['#FF8B94', '#6CC3D5', '#F7DC6F', '#82E0AA', '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471'],
+    avatar: '',
+    avatarFile: '',
   },
 
   observers: {
-    show(nv) {
-      if (nv) {
-        // 每次打开重置表单
-        this.setData({ name: '', avatar: '🧒', color: '#FF8B94' });
+    'show, editId'(nv) {
+      if (!nv) return;
+      // 打开时：编辑模式回填 / 新增模式重置
+      if (this.data.editId) {
+        const m = Store.getMember(this.data.editId);
+        if (m) {
+          this.setData({
+            name: m.name || '',
+            avatar: m.avatar || '',
+            avatarFile: m.avatarFile || '',
+          });
+        }
+      } else {
+        this.setData({ name: '', avatar: '', avatarFile: '' });
       }
     },
   },
@@ -26,30 +36,80 @@ Component({
     onClose() {
       this.triggerEvent('close');
     },
+
     onName(e) {
       this.setData({ name: e.detail.value });
     },
-    onAvatar(e) {
-      this.setData({ avatar: e.currentTarget.dataset.avatar });
+
+    // 大头像点击 → 相册/拍照选图（与 profile 页头像逻辑一致）
+    onChooseAvatar() {
+      wx.chooseMedia({
+        count: 1,
+        mediaType: ['image'],
+        sourceType: ['album', 'camera'],
+        sizeType: ['compressed'],
+        success: (res) => {
+          const tempPath = (res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath) || '';
+          if (!tempPath) return;
+          this.setData({ avatarFile: tempPath });
+        },
+        fail: () => {},
+      });
     },
-    onColor(e) {
-      this.setData({ color: e.currentTarget.dataset.color });
-    },
+
     onSave() {
-      const name = this.data.name.trim();
+      const name = (this.data.name || '').trim();
       if (!name) {
-        wx.showToast({ title: '请输入名字', icon: 'none' });
+        wx.showToast({ title: '请输入昵称', icon: 'none' });
         return;
       }
-      const member = Store.addMember({
+      const data = {
         name,
-        avatar: this.data.avatar,
-        color: this.data.color,
-      });
-      Store.setSelectedMemberId(member.id);
-      this.triggerEvent('saved', { member });
-      wx.showToast({ title: `已添加「${member.name}」`, icon: 'none' });
+        avatar: this.data.avatar || '👤',
+      };
+      // 已选图片 → 永久保存到本地文件系统
+      if (this.data.avatarFile) {
+        this.saveAvatarFile(this.data.avatarFile, (savedPath) => {
+          if (savedPath) data.avatarFile = savedPath;
+          this.finishSave(data);
+        });
+      } else {
+        data.avatarFile = '';
+        this.finishSave(data);
+      }
     },
+
+    // 临时图 → 本地缓存文件（长期有效，不会随会话过期）
+    // 官方推荐：不传 filePath，用 res.savedFilePath 自动生成的路径（避免 USER_DATA_PATH 拼接/目录问题）
+    saveAvatarFile(tempPath, cb) {
+      const fs = wx.getFileSystemManager();
+      fs.saveFile({
+        tempFilePath: tempPath,
+        success: (res) => cb(res.savedFilePath),
+        fail: (err) => {
+          // 保存失败：回落临时路径（本次会话有效），并打印原因便于排查
+          console.error('[member-modal] saveFile fail:', err);
+          cb(tempPath);
+        },
+      });
+    },
+
+    finishSave(data) {
+      let member;
+      if (this.data.editId) {
+        member = Store.updateMember(this.data.editId, data);
+        if (member) wx.showToast({ title: '成员已更新', icon: 'none' });
+      } else {
+        member = Store.addMember(data);
+        Store.setSelectedMemberId(member.id);
+        wx.showToast({ title: `已添加「${member.name}」`, icon: 'none' });
+      }
+      // 调试：确认 avatarFile 是否真正写入
+      const saved = member && member.avatarFile;
+      console.log('[member-modal] finishSave', this.data.editId ? 'EDIT' : 'ADD', 'avatarFile=', saved);
+      this.triggerEvent('saved', { member });
+    },
+
     noop() {},
   },
 });

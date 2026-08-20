@@ -2,7 +2,7 @@
   "navigationBarTitleText": "家庭赚¥指南",
   "usingComponents": {
     "member-bar": "/components/member-bar/index",
-    "task-modal": "/components/task-modal/index",
-    "checkin-calendar": "/components/checkin-calendar/index"
+    "checkin-calendar": "/components/checkin-calendar/index",
+    "member-modal": "/components/member-modal/index"
   }
 }

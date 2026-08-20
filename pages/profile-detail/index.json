@@ -1,4 +1,7 @@
 {
   "navigationBarTitleText": "设置",
-  "usingComponents": {}
+  "usingComponents": {
+    "member-modal": "/components/member-modal/index",
+    "member-avatar": "/components/member-avatar/index"
+  }
 }

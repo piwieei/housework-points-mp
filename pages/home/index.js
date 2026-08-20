@@ -53,37 +53,54 @@ Page({
     basicDone: 0,
     basicTotal: 0,
     basicCollapsed: false,
+    // 赚与罚（默认展开）
+    earnCollapsed: false,
+    // 今日动态（默认展开）
+    feedCollapsed: false,
     // 赚与罚
     earnTasks: [],
     penaltyTasks: [],
     // 今日动态
     todayFeed: [],
-    // 成员弹窗
-    memberModal: { show: false, name: '', avatar: '🧒', color: '#FF8B94' },
-    memberEmojis: ['👤', '👨', '👩', '🧒', '👶', '👴', '👵', '🧑', '👦', '👧', '🧔', '👨‍🦰', '👩‍🦰', '🧑‍🦱', '👩‍🦱'],
-    memberColors: ['#FF8B94', '#6CC3D5', '#F7DC6F', '#82E0AA', '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471'],
+    // 成员弹窗（统一 member-modal 组件）
+    memberModalShow: false,
+    memberModalEditId: '',
     // 效果层
     claimToast: { show: false, amount: '0' },
     achToast: { show: false, icon: '🏅', name: '', desc: '', color: '#FF6B35' },
-    // 添加任务弹窗
-    taskModalShow: false,
+    // 任务打卡获得感反馈
+    coinBubbles: [],
+    balanceFlash: false,
+    // 心愿达成气泡
+    achieveBubbles: [],
     confetti: { show: false, pieces: [] },
     toast: { show: false, text: '' },
   },
 
   onLoad() {
+    // 同步 Store 中的选中成员：仅在 sel 为空（首次/冷启动）时回退第一个并写入 Store；
+    // 若 sel 对应的成员已删除，**不覆盖**为第一个（避免把用户在其他 Tab 的选择冲掉）
     const members = Store.getMembers();
     let sel = Store.getSelectedMemberId();
-    if (!sel || !members.find(m => m.id === sel)) {
-      sel = members.length ? members[0].id : '';
+    if (!sel && members.length) {
+      sel = members[0].id;
       Store.setSelectedMemberId(sel);
     }
-    this.setData({ selectedMemberId: sel });
+    this.setData({ selectedMemberId: sel || '' });
+    // 金币音效（复用单个实例，连续播放不叠加）
+    this._coinSound = wx.createInnerAudioContext();
+    this._coinSound.src = '/assets/sound/coin.wav';
+    this._coinSound.volume = 0.9;
   },
 
   onShow() {
     if (typeof this.getTabBar === 'function' && this.getTabBar()) {
       this.getTabBar().setData({ selected: 0 });
+    }
+    // 同步 Store 中的选中成员：从"我的"等页面切换成员后返回，首页要跟随最新选择
+    const sel = Store.getSelectedMemberId();
+    if (sel && sel !== this.data.selectedMemberId) {
+      this.setData({ selectedMemberId: sel });
     }
     this.renderAll();
   },
@@ -106,6 +123,7 @@ Page({
     const list = members.map(m => ({
       id: m.id,
       avatar: m.avatar,
+      avatarFile: m.avatarFile || '',
       name: m.name,
       color: m.color,
       balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -232,10 +250,11 @@ Page({
       id: w.id,
       icon: w.icon,
       name: w.name,
-      pct: Math.round(w.progress * 100),
+      pct: Math.round(Math.min(balance, w.targetAmount) / w.targetAmount * 100),
       remaining: Math.max(0, w.targetAmount - balance).toFixed(1),
       target: w.targetAmount.toFixed(1),
-      full: w.progress >= 1,
+      // 与奖励页 achievable 口径完全一致：余额 ≥ 目标即显示达成按钮
+      full: balance >= w.targetAmount,
     }));
     this.setData({
       wishMode: 'list',
@@ -335,6 +354,7 @@ Page({
       return {
         id: r.id,
         icon: r.taskIcon,
+        memberIcon: member ? member.avatar : '👤',
         name: `${member ? member.name : ''} ${r.taskName}`,
         time: time + (r.note ? ` · ${r.note}` : ''),
         amountText: `${isEarn ? '+' : '-'}¥${Math.abs(r.amount).toFixed(1)}`,
@@ -347,7 +367,11 @@ Page({
   // ==================== 交互 ====================
 
   onSelectMember(e) {
-    const id = (e.detail && e.detail.id) || (e.currentTarget && e.currentTarget.dataset.memberId);
+    // 兼容多路径取 id：优先 e.detail.id（triggerEvent 传入）；备选 currentTarget dataset
+    const id = (e.detail && e.detail.id)
+            || (e.currentTarget && (e.currentTarget.dataset.id || e.currentTarget.dataset.memberId))
+            || (e.target && (e.target.dataset.id || e.target.dataset.memberId));
+    console.log('[home] onSelectMember', { resolvedId: id, currentSel: this.data.selectedMemberId, event: e });
     if (!id || id === this.data.selectedMemberId) return;
     Store.setSelectedMemberId(id);
     this.setData({ selectedMemberId: id });
@@ -361,6 +385,16 @@ Page({
 
   onToggleBasic() {
     this.setData({ basicCollapsed: !this.data.basicCollapsed });
+  },
+
+  // 赚与罚折叠
+  onToggleEarn() {
+    this.setData({ earnCollapsed: !this.data.earnCollapsed });
+  },
+
+  // 今日动态折叠
+  onToggleFeed() {
+    this.setData({ feedCollapsed: !this.data.feedCollapsed });
   },
 
   onToggleBasicTask(e) {
@@ -406,24 +440,35 @@ Page({
   },
 
   onEarnTask(e) {
-    this.quickCheckin(e.currentTarget.dataset.taskId);
+    this.quickCheckin(e.currentTarget.dataset.taskId, e);
   },
 
   onPenaltyTask(e) {
-    this.quickCheckin(e.currentTarget.dataset.taskId);
+    this.quickCheckin(e.currentTarget.dataset.taskId, e);
   },
 
-  quickCheckin(taskId) {
+  quickCheckin(taskId, ev) {
     const memberId = this.data.selectedMemberId;
     if (!memberId) {
       this.showToast('请先选择成员');
       return;
     }
     const record = Store.addRecord({ memberId, taskId });
-    const member = Store.getMember(memberId);
     const isPenalty = record.amount < 0;
     const amountText = isPenalty ? `-¥${Math.abs(record.amount).toFixed(1)}` : `+¥${record.amount.toFixed(1)}`;
-    this.showToast(`${member ? member.name : ''} ${amountText}`);
+    // 获得感反馈：赚钱 = 金币气泡 + 轻震动 + 余额闪动；扣款 = 红色气泡（克制）
+    // 坐标必须用视口坐标（clientX/clientY）—— fixed 定位；detail.x/y 是文档坐标，滚动后会跑到屏幕外
+    const t = ev && ev.changedTouches && ev.changedTouches[0];
+    const x = t ? t.clientX : 150;
+    const y = t ? t.clientY : 150;
+    if (isPenalty) {
+      this.showCoinBubble(amountText, x, y, true);
+    } else {
+      this.showCoinBubble(`🪙 ${amountText}`, x, y, false);
+      this.playCoinSound();
+      wx.vibrateShort({ type: 'light' });
+      this.flashBalance();
+    }
     this.renderAll();
     this.checkAndNotify(memberId);
   },
@@ -482,9 +527,10 @@ Page({
       this.showToast(result.error);
       return;
     }
-    const member = Store.getMember(memberId);
-    this.showToast(`🎉 ${member ? member.name : ''} 达成了「${wish.name}」！`);
+    // 心愿达成：绿色居中气泡 + 撒花 + 三音琶音（与奖励页一致）
+    this.showAchieveBubble(`🏆 心愿达成！「${wish.name}」`);
     this.showConfetti();
+    this.playAchieveSound();
     this.renderAll();
     this.checkAndNotify(memberId);
   },
@@ -493,56 +539,20 @@ Page({
     wx.switchTab({ url: '/pages/rewards/index' });
   },
 
-  // 跳转「我的」页并自动打开添加任务弹窗
-  onGotoAddTask() {
-    // 本页直接弹出添加任务弹窗（不再跳转）
-    this.setData({ taskModalShow: true });
-  },
+  // ==================== 成员弹窗（统一走 member-modal 组件） ====================
 
-  onCloseTaskModal() {
-    this.setData({ taskModalShow: false });
-  },
-
-  onTaskSaved() {
-    this.setData({ taskModalShow: false });
-    this.renderHomeTasks();
-    this.renderHomeTodayFeed();
-    this.checkAndNotify(this.data.selectedMemberId);
-  },
-
-  // ==================== 成员弹窗 ====================
-
+  // 首页 member-bar "＋" → 打开新增成员弹窗
   onOpenMemberModal() {
-    this.setData({ memberModal: { show: true, name: '', avatar: '🧒', color: '#FF8B94' } });
+    this.setData({ memberModalShow: true, memberModalEditId: '' });
   },
 
   onCloseMemberModal() {
-    this.setData({ 'memberModal.show': false });
+    this.setData({ memberModalShow: false });
   },
 
-  onMemberName(e) {
-    this.setData({ 'memberModal.name': e.detail.value });
-  },
-
-  onPickMemberAvatar(e) {
-    this.setData({ 'memberModal.avatar': e.currentTarget.dataset.avatar });
-  },
-
-  onPickMemberColor(e) {
-    this.setData({ 'memberModal.color': e.currentTarget.dataset.color });
-  },
-
-  onSaveMember() {
-    const { name, avatar, color } = this.data.memberModal;
-    if (!name.trim()) {
-      this.showToast('请输入名字');
-      return;
-    }
-    const member = Store.addMember({ name, avatar, color });
-    Store.setSelectedMemberId(member.id);
-    this.setData({ selectedMemberId: member.id, 'memberModal.show': false });
+  onMemberSaved() {
+    this.setData({ memberModalShow: false, selectedMemberId: Store.getSelectedMemberId() });
     this.renderAll();
-    this.showToast(`已添加成员「${member.name}」`);
   },
 
   // ==================== 效果层 ====================
@@ -581,6 +591,70 @@ Page({
     this.setData({ toast: { show: true, text } });
     if (this._toastTimer) clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => this.setData({ 'toast.show': false }), 2200);
+  },
+
+  // 金币音效：赚钱打卡时播放（重新从 0 开始，快速连点也能连续叮）
+  playCoinSound() {
+    if (!this._coinSound) return;
+    try {
+      this._coinSound.stop();
+      this._coinSound.play();
+    } catch (err) {
+      // 某些环境下 stop 未初始化会抛错，忽略
+    }
+  },
+
+  // 心愿达成音效（与奖励页同款三音琶音）
+  playAchieveSound() {
+    if (!this._achieveSound) {
+      this._achieveSound = wx.createInnerAudioContext();
+      this._achieveSound.src = '/assets/sound/achieve.wav';
+      this._achieveSound.volume = 0.9;
+    }
+    try {
+      this._achieveSound.stop();
+      this._achieveSound.play();
+    } catch (err) {
+      // 忽略未初始化异常
+    }
+  },
+
+  // 金币气泡：任务打卡到账反馈（点击位置上方飘浮）
+  showCoinBubble(text, x, y, isPenalty) {
+    const id = `cb_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    // 顶部至少留 80px（气泡在点击点上方飘），防止超出视口顶部
+    const top = Math.max(80, y - 50);
+    const bubbles = [
+      ...this.data.coinBubbles,
+      {
+        id,
+        text,
+        x: x + (Math.random() * 36 - 18), // 随机水平偏移避免重叠
+        y: top,
+        cls: isPenalty ? 'penalty' : 'earn',
+      },
+    ].slice(-4); // 同一时刻最多 4 个，防连点堆积
+    this.setData({ coinBubbles: bubbles });
+    setTimeout(() => {
+      this.setData({ coinBubbles: this.data.coinBubbles.filter(b => b.id !== id) });
+    }, 950);
+  },
+
+  // 心愿达成气泡（屏幕居中绿色，与奖励页同款）
+  showAchieveBubble(text) {
+    const id = `ab_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+    const bubbles = [...this.data.achieveBubbles, { id, text, cls: 'achieve' }].slice(-2);
+    this.setData({ achieveBubbles: bubbles });
+    setTimeout(() => {
+      this.setData({ achieveBubbles: this.data.achieveBubbles.filter(b => b.id !== id) });
+    }, 1300);
+  },
+
+  // 余额闪动：到账瞬间金色放大
+  flashBalance() {
+    this.setData({ balanceFlash: true });
+    if (this._flashTimer) clearTimeout(this._flashTimer);
+    this._flashTimer = setTimeout(() => this.setData({ balanceFlash: false }), 350);
   },
 
   checkAndNotify(memberId) {

@@ -4,7 +4,7 @@
       <view class="modal-title">添加任务</view>
       <view class="modal-close" bindtap="onClose">✕</view>
     </view>
-    <view class="modal-body">
+    <scroll-view class="modal-body" scroll-y>
       <view class="form-group">
         <view class="form-label">任务名称</view>
         <input class="form-input" placeholder="如：洗碗、扫地" value="{{name}}" bindinput="onName" />
@@ -30,7 +30,7 @@
           >{{item}}</view>
         </view>
       </view>
-    </view>
+    </scroll-view>
     <view class="modal-footer">
       <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSave">保存</view>
     </view>

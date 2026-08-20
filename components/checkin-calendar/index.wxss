@@ -23,8 +23,8 @@
 }
 
 .cal-nav {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   border: 2px solid #1A1A1A;
   background: #FFC93C;
@@ -50,10 +50,10 @@
 
 .cal-weekday {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
   padding: 2px 0 4px;
 }
 
@@ -81,7 +81,7 @@
 }
 
 .cal-day-num {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   color: #1A1A1A;
   font-feature-settings: 'tnum';
@@ -91,7 +91,7 @@
   position: absolute;
   bottom: 1px;
   right: 4px;
-  font-size: 11px;
+  font-size: 12px;
   color: #16A34A;
   font-weight: 900;
   line-height: 1;

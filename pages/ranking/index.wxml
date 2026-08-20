@@ -19,7 +19,16 @@
     </view>
     <view class="ranking-card {{item.isFirst ? 'rank-1' : ''}}" wx:for="{{rankList}}" wx:key="id">
       <view class="ranking-rank-badge {{item.isFirst ? 'gold' : ''}}">{{item.rank}}</view>
-      <view class="ranking-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+      <member-avatar
+        avatar-class="ranking-avatar"
+        src="{{item.avatarFile}}"
+        emoji="{{item.avatar}}"
+        color="{{item.color}}"
+        bg="{{item.color}}22"
+        emojiColor="{{item.color}}"
+        size="{{item.isFirst ? '50px' : '42px'}}"
+        fontSize="{{item.isFirst ? '24px' : '20px'}}"
+      />
       <view class="ranking-info">
         <view class="ranking-name">{{item.name}}</view>
         <view class="ranking-week-row">
@@ -60,7 +69,16 @@
 
     <view class="section-header" style="margin-top:12px"><view class="section-header-title">成员收入</view></view>
     <view class="income-member-row" wx:for="{{income.memberStats}}" wx:key="id">
-      <view class="income-member-avatar" style="background: {{item.color}}22; color: {{item.color}}">{{item.avatar}}</view>
+      <member-avatar
+        avatar-class="income-member-avatar"
+        src="{{item.avatarFile}}"
+        emoji="{{item.avatar}}"
+        color="{{item.color}}"
+        bg="{{item.color}}22"
+        emojiColor="{{item.color}}"
+        size="32px"
+        fontSize="16px"
+      />
       <view class="income-member-name">{{item.name}}</view>
       <view class="income-member-num earn">+¥{{item.earned.toFixed(1)}}</view>
       <view class="income-member-num penalty" wx:if="{{item.penalty > 0}}">-¥{{item.penalty.toFixed(1)}}</view>

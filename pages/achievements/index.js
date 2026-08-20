@@ -35,6 +35,7 @@ Page({
       members: Store.getMembers().map(m => ({
         id: m.id,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
         balance: Store.getMemberBalance(m.id).toFixed(1),
@@ -175,6 +176,7 @@ Page({
       it.memberName = m ? m.name : '';
       it.color = m ? m.color : '#999';
       it.avatar = m ? m.avatar : '👤';
+      it.avatarFile = m ? (m.avatarFile || '') : '';
     });
 
     const grouped = {};
@@ -217,8 +219,9 @@ Page({
   ensureMember() {
     const members = Store.getMembers();
     let sel = Store.getSelectedMemberId();
-    if (!sel || !members.find(m => m.id === sel)) {
-      sel = members.length ? members[0].id : '';
+    // 仅在 sel 为空（首次/冷启动）时回退第一个；不覆盖已有选择
+    if (!sel && members.length) {
+      sel = members[0].id;
       Store.setSelectedMemberId(sel);
     }
     return sel;

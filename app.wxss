@@ -32,7 +32,7 @@ page {
 .page-content {
   position: relative;
   z-index: 1;
-  padding: 16px 16px 60px;
+  padding: 16px 16px calc(80px + env(safe-area-inset-bottom));
   box-sizing: border-box;
   min-height: 100vh;
 }
@@ -71,7 +71,7 @@ page {
 .section-badge {
   background: #FFFFFF;
   color: #1A1A1A;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   padding: 3px 10px;
   border-radius: 999px;
@@ -84,11 +84,11 @@ page {
 .btn-add {
   margin-left: auto;
   flex-shrink: 0;
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  background: #FF8A3D;
-  color: #FFFFFF;
+  background: #FFC93C;
+  color: #1A1A1A;
   font-size: 16px;
   font-weight: 800;
   display: flex;
@@ -116,7 +116,7 @@ page {
   text-align: center;
   font-size: 16px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: #1A1A1A;
   background: transparent;
   border: none;
   line-height: 1.4;
@@ -124,7 +124,7 @@ page {
 
 .pill-tab.active {
   background: #FF8A3D;
-  color: #FFFFFF;
+  color: #1A1A1A;
   box-shadow: inset 0 0 0 2px #1A1A1A;
 }
 
@@ -144,7 +144,7 @@ page {
 
 .btn-primary { background: #FFC93C; color: #1A1A1A; }
 .btn-cancel  { background: #E5E7EB; color: #1A1A1A; }
-.btn-danger  { background: #F87171; color: #FFFFFF; }
+.btn-danger  { background: #DC2626; color: #FFFFFF; }
 
 .btn-pressed {
   transform: translate(2px, 2px);
@@ -154,8 +154,8 @@ page {
 /* 黄色/红色小方块快速添加按钮 */
 .btn-add-quick {
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   font-size: 16px;
   display: flex;
@@ -172,8 +172,8 @@ page {
 
 /* 小圆图标按钮（编辑/删除） */
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -221,15 +221,15 @@ page {
   background: #FFFFFF;
   width: 100%;
   border-radius: 18px 18px 0 0;
-  max-height: 80vh;
+  max-height: 88vh;
   display: flex;
   flex-direction: column;
   border: 2px solid #1A1A1A;
   border-bottom: none;
   position: relative;
-  /* 给底部 TabBar 留出空间（TabBar 高度约 50px + 安全区） */
-  padding-bottom: calc(50px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
   box-sizing: border-box;
+  /* TabBar 留位挪到 modal-footer 内部 padding，让保存按钮贴内容底部 */
 }
 
 .modal-header {
@@ -244,8 +244,8 @@ page {
 .modal-title { font-size: 16px; font-weight: 800; color: #1A1A1A; }
 
 .modal-close {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -258,16 +258,16 @@ page {
 
 .modal-body {
   padding: 16px 18px;
-  flex: 1;
-  min-height: 0; /* 关键：允许 flex 子项压缩触发 overflow 滚动 */
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
+  width: 100%;
+  box-sizing: border-box;
+  max-height: 75vh;      /* scroll-view 高度上限：内容少时=自然高，超时=75vh 内部滚动 */
+  overflow: hidden;
 }
 
 /* 弹窗底部固定操作区：flex 子元素，自然贴底，按钮紧凑居中只包文字 */
 .modal-footer {
   flex-shrink: 0;
-  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  padding: 12px 18px calc(12px + 50px + env(safe-area-inset-bottom));  /* 给 TabBar 留 50px */
   border-top: 2px solid #1A1A1A;
   background: #FFFFFF;
   display: flex;
@@ -332,7 +332,7 @@ page {
 }
 
 .member-chip-name { font-size: 12px; font-weight: 700; color: #1A1A1A; }
-.member-chip-balance { font-size: 11px; font-weight: 800; color: #16A34A; }
+.member-chip-balance { font-size: 12px; font-weight: 800; color: #16A34A; }
 
 .member-chip-add {
   width: 40px;
@@ -390,21 +390,21 @@ page {
 
 /* ==================== 弹窗内选择网格（各页共用） ==================== */
 .emoji-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);  /* 固定 8 列均分：行数更少、内容更紧凑，小屏不超高 */
+  gap: 6px;
 }
 
 .emoji-cell {
-  width: 40px;
-  height: 40px;
+  aspect-ratio: 1 / 1;     /* 正方形，随列宽自适应大小 */
   border-radius: 10px;
   border: 2px solid #1A1A1A;
   background: #F3F4F6;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
+  font-size: 18px;
+  overflow: hidden;          /* emoji 字符渲染宽度超出 cell 时裁剪，不溢出边框 */
 }
 
 .emoji-cell.sel {
@@ -414,8 +414,8 @@ page {
 }
 
 .color-grid {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);  /* 8 色一行，压缩高度 */
   gap: 8px;
 }
 

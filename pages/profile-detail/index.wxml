@@ -7,7 +7,14 @@
     <!-- 全部成员列表 -->
     <view class="profile-list" style="margin-top:4px">
       <view class="profile-item pd-member-row" wx:for="{{members}}" wx:key="id">
-        <view class="profile-item-icon" style="background: {{item.color}}">{{item.avatar}}</view>
+        <member-avatar
+          avatar-class="profile-item-icon"
+          src="{{item.avatarFile}}"
+          emoji="{{item.avatar}}"
+          color="{{item.color}}"
+          size="38px"
+          fontSize="20px"
+        />
         <view class="profile-item-info">
           <view class="pd-member-name-row">
             <text class="profile-item-name">{{item.name}}</text>
@@ -120,57 +127,142 @@
     </view>
   </block>
 
-  <!-- ==================== 基础任务 ==================== -->
+  <!-- ==================== 基础零花钱任务（与任务管理一致的搜索+滚动+吸底新增） ==================== -->
   <block wx:elif="{{type === 'basic'}}">
-    <view class="section-header" style="margin-top:4px">
-      <view class="section-header-title">💵 基础零花钱任务</view>
-      <view class="btn-add" hover-class="btn-pressed" bindtap="onAddBasicTask">＋</view>
-    </view>
-    <view class="profile-list">
-      <view class="profile-item" wx:for="{{basicTasks}}" wx:key="id">
-        <view class="profile-item-icon">{{item.icon}}</view>
+    <view class="pd-task-wrap">
+
+      <!-- 每日基础零花钱设置入口 -->
+      <view class="profile-item" hover-class="item-pressed" style="margin-top:4px" bindtap="onEditBaseAmount">
+        <view class="profile-item-icon">💵</view>
         <view class="profile-item-info">
-          <view class="profile-item-name">{{item.name}}</view>
+          <view class="profile-item-name">每日基础零花钱</view>
+          <view class="profile-item-meta">¥{{baseAmount}} / 天</view>
         </view>
-        <view class="icon-btn danger" hover-class="btn-pressed" data-id="{{item.id}}" catchtap="onDeleteBasicTask">🗑️</view>
+        <view class="icon-btn">✏️</view>
       </view>
+
+      <!-- 搜索框（固定） -->
+      <view class="pd-search">
+        <text class="pd-search-icon">🔍</text>
+        <input class="pd-search-input" placeholder="搜索基础任务" value="{{searchKeyword}}" bindinput="onBasicSearch" />
+        <view wx:if="{{searchKeyword}}" class="pd-search-clear" bindtap="onBasicClearSearch">取消</view>
+      </view>
+
+      <!-- 滚动任务列表（无分类维度，单列占满） -->
+      <view class="pd-task-body">
+        <scroll-view scroll-y class="pd-task-list-scroll pd-list-full">
+          <view wx:if="{{basicDisplay.length > 0}}">
+            <view class="pd-task-row" wx:for="{{basicDisplay}}" wx:key="id">
+              <view class="pd-task-emoji-box">{{item.icon}}</view>
+              <view class="pd-task-info">
+                <view class="pd-task-name">{{item.name}}</view>
+                <view class="pd-task-amount earn">必完成项</view>
+              </view>
+              <view class="icon-btn" hover-class="btn-pressed" data-id="{{item.id}}" catchtap="onEditBasicTask">✏️</view>
+              <view class="icon-btn danger" hover-class="btn-pressed" data-id="{{item.id}}" catchtap="onDeleteBasicTask">🗑️</view>
+            </view>
+          </view>
+          <view wx:else class="empty-hint">{{searchKeyword ? '没有匹配的基础任务' : '还没有基础任务，点下方新增'}}</view>
+        </scroll-view>
+      </view>
+
+      <!-- 底部吸底新增按钮 -->
+      <view class="pd-add-btn" hover-class="btn-pressed" bindtap="onAddBasicTask">新增基础任务</view>
     </view>
   </block>
 
-  <!-- ==================== 奖励设置（心愿 + 奖品） ==================== -->
+  <!-- ==================== 奖励设置（搜索 + 双新增入口 + 心愿/奖品两栏联动） ==================== -->
   <block wx:elif="{{type === 'rewards'}}">
-    <view class="section-header" style="margin-top:4px">
-      <view class="section-header-title">🌟 心愿设置</view>
-      <view class="btn-add" hover-class="btn-pressed" bindtap="onAddWish">＋</view>
-    </view>
-    <view class="profile-list">
-      <view class="profile-item" wx:for="{{wishes}}" wx:key="id">
-        <view class="profile-item-icon">{{item.icon}}</view>
-        <view class="profile-item-info">
-          <view class="profile-item-name">{{item.name}}</view>
-          <view class="profile-item-meta">目标 ¥{{item.targetAmount}}</view>
-        </view>
-        <view class="icon-btn" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onEditWish">✏️</view>
-        <view class="icon-btn danger" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onDeleteWish">🗑️</view>
-      </view>
-      <view wx:if="{{wishes.length === 0}}" class="empty-hint">暂无心愿，点 ＋ 添加</view>
-    </view>
+    <view class="pd-task-wrap pd-wrap-rewards">
 
-    <view class="section-header" style="margin-top:20px">
-      <view class="section-header-title">🎁 奖品兑换设置</view>
-      <view class="btn-add" hover-class="btn-pressed" bindtap="onAddReward">＋</view>
-    </view>
-    <view class="profile-list">
-      <view class="profile-item" wx:for="{{rewards}}" wx:key="id">
-        <view class="profile-item-icon">{{item.icon}}</view>
-        <view class="profile-item-info">
-          <view class="profile-item-name">{{item.name}}</view>
-          <view class="profile-item-meta">兑换 ¥{{item.amount}}</view>
-        </view>
-        <view class="icon-btn" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onEditReward">✏️</view>
-        <view class="icon-btn danger" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onDeleteReward">🗑️</view>
+      <!-- 搜索框（固定） -->
+      <view class="pd-search">
+        <text class="pd-search-icon">🔍</text>
+        <input class="pd-search-input" placeholder="搜索心愿或奖品" value="{{searchKeyword}}" bindinput="onRewardSearch" />
+        <view wx:if="{{searchKeyword}}" class="pd-search-clear" bindtap="onRewardClearSearch">取消</view>
       </view>
-      <view wx:if="{{rewards.length === 0}}" class="empty-hint">暂无奖品，点 ＋ 添加</view>
+
+      <!-- 主体：左侧固定分类 + 右侧滚动 -->
+      <view class="pd-task-body">
+        <view wx:if="{{!searchKeyword}}" class="pd-cat-sidebar">
+          <view class="pd-cat-item {{activeCat === '心愿' ? 'active' : ''}}"
+                data-cat="心愿" bindtap="onSelectRewardCat">
+            <view class="pd-cat-icon">🌟</view>
+            <view class="pd-cat-name">心愿</view>
+          </view>
+          <view class="pd-cat-item {{activeCat === '奖品' ? 'active' : ''}}"
+                data-cat="奖品" bindtap="onSelectRewardCat">
+            <view class="pd-cat-icon">🎁</view>
+            <view class="pd-cat-name">奖品</view>
+          </view>
+        </view>
+
+        <scroll-view scroll-y class="pd-task-list-scroll"
+                     scroll-into-view="{{scrollIntoId}}"
+                     scroll-with-animation
+                     bindscroll="onRewardScroll">
+
+          <!-- 搜索模式：单段结果（心愿+奖品混合） -->
+          <block wx:if="{{searchKeyword}}">
+            <view id="cat-search" class="pd-cat-section">
+              <view class="pd-task-cat-header"><text class="pd-task-cat-title">搜索结果</text></view>
+              <view wx:if="{{searchResults.length > 0}}">
+                <view class="pd-task-row" wx:for="{{searchResults}}" wx:key="id">
+                  <view class="pd-task-emoji-box">{{item.icon}}</view>
+                  <view class="pd-task-info">
+                    <view class="pd-task-name">{{item.name}}</view>
+                    <view class="pd-task-amount earn">{{item.metaText}}</view>
+                  </view>
+                  <view class="icon-btn" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onEditSearchItem">✏️</view>
+                  <view class="icon-btn danger" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onDeleteSearchItem">🗑️</view>
+                </view>
+              </view>
+              <view wx:else class="empty-hint">没有匹配的心愿或奖品</view>
+            </view>
+          </block>
+
+          <!-- 浏览模式：心愿段 + 奖品段连续滚动 -->
+          <block wx:else>
+            <view id="cat-wish" class="pd-cat-section">
+              <view class="pd-task-cat-header"><text class="pd-task-cat-title">🌟 心愿</text></view>
+              <view wx:if="{{wishList.length > 0}}">
+                <view class="pd-task-row" wx:for="{{wishList}}" wx:key="id">
+                  <view class="pd-task-emoji-box">{{item.icon}}</view>
+                  <view class="pd-task-info">
+                    <view class="pd-task-name">{{item.name}}</view>
+                    <view class="pd-task-amount earn">目标 ¥{{item.targetAmount}}</view>
+                  </view>
+                  <view class="icon-btn" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onEditWish">✏️</view>
+                  <view class="icon-btn danger" hover-class="btn-pressed" data-wish-id="{{item.id}}" catchtap="onDeleteWish">🗑️</view>
+                </view>
+              </view>
+              <view wx:else class="empty-hint">暂无心愿</view>
+            </view>
+
+            <view id="cat-prize" class="pd-cat-section">
+              <view class="pd-task-cat-header"><text class="pd-task-cat-title">🎁 奖品</text></view>
+              <view wx:if="{{prizeList.length > 0}}">
+                <view class="pd-task-row" wx:for="{{prizeList}}" wx:key="id">
+                  <view class="pd-task-emoji-box">{{item.icon}}</view>
+                  <view class="pd-task-info">
+                    <view class="pd-task-name">{{item.name}}</view>
+                    <view class="pd-task-amount earn">兑换 ¥{{item.amount}}</view>
+                  </view>
+                  <view class="icon-btn" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onEditReward">✏️</view>
+                  <view class="icon-btn danger" hover-class="btn-pressed" data-reward-id="{{item.id}}" catchtap="onDeleteReward">🗑️</view>
+                </view>
+              </view>
+              <view wx:else class="empty-hint">暂无奖品</view>
+            </view>
+          </block>
+        </scroll-view>
+      </view>
+
+      <!-- 底部吸底双按钮（与其他界面新增按钮位置一致） -->
+      <view class="pd-add-row pd-add-row-fixed">
+        <view class="pd-add-mini" hover-class="btn-pressed" bindtap="onAddWish">➕ 新增心愿</view>
+        <view class="pd-add-mini" hover-class="btn-pressed" bindtap="onAddReward">➕ 新增奖品</view>
+      </view>
     </view>
   </block>
 
@@ -180,14 +272,6 @@
       <view class="section-header-title">⚙️ 设置</view>
     </view>
     <view class="profile-list">
-      <view class="profile-item" hover-class="item-pressed" bindtap="onEditBaseAmount">
-        <view class="profile-item-icon">💵</view>
-        <view class="profile-item-info">
-          <view class="profile-item-name">每日基础零花钱</view>
-          <view class="profile-item-meta">¥{{baseAmount}} / 天</view>
-        </view>
-        <view class="icon-btn">✏️</view>
-      </view>
       <view class="profile-item" hover-class="item-pressed" bindtap="onExport">
         <view class="profile-item-icon">📥</view>
         <view class="profile-item-info">
@@ -215,10 +299,45 @@
 
   <!-- ==================== 用户反馈 ==================== -->
   <block wx:elif="{{type === 'feedback'}}">
-    <view class="feedback-card">
-      <view class="feedback-emoji">💬</view>
-      <view class="feedback-title">用户反馈</view>
-      <view class="feedback-text">我们非常期待你的声音！<br />目前该功能还在准备中，敬请期待～</view>
+
+    <!-- 反馈输入区 -->
+    <view class="fb-card" style="margin-top:4px">
+      <view class="fb-label">💬 告诉我们你的想法</view>
+      <textarea
+        class="fb-textarea"
+        placeholder="描述你遇到的问题或建议……"
+        placeholder-class="fb-ph"
+        value="{{feedbackContent}}"
+        maxlength="500"
+        bindinput="onFeedbackInput"
+      ></textarea>
+      <view class="fb-count">{{feedbackContent.length}}/500</view>
+    </view>
+
+    <!-- 提交反馈（主操作，品牌黄） -->
+    <view class="fb-btn fb-btn-primary" hover-class="btn-pressed" bindtap="onSubmitFeedback">提交反馈</view>
+
+    <!-- 联系作者（微信客服） -->
+    <button class="fb-btn fb-btn-ghost" hover-class="btn-pressed" open-type="contact">联系作者</button>
+
+    <!-- 我的反馈 -->
+    <view class="fb-btn fb-btn-ghost" hover-class="btn-pressed" bindtap="onShowMyFeedbacks">我的反馈</view>
+
+    <!-- 我的反馈列表弹窗 -->
+    <view wx:if="{{feedbackListShow}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseFeedbackList">
+      <view class="modal" catchtap="noop">
+        <view class="modal-header">
+          <view class="modal-title">我的反馈</view>
+          <view class="modal-close" bindtap="onCloseFeedbackList">✕</view>
+        </view>
+        <scroll-view class="modal-body" scroll-y>
+          <view wx:if="{{feedbackList.length === 0}}" class="empty-hint" style="text-align:center;padding:30px 0">还没有提交过反馈</view>
+          <view class="fb-item" wx:for="{{feedbackList}}" wx:key="id">
+            <view class="fb-item-text">{{item.content}}</view>
+            <view class="fb-item-date">{{item.dateText}}</view>
+          </view>
+        </scroll-view>
+      </view>
     </view>
   </block>
 
@@ -229,7 +348,7 @@
         <view class="modal-title">{{modal.title}}</view>
         <view class="modal-close" bindtap="onCloseModal">✕</view>
       </view>
-      <view class="modal-body">
+      <scroll-view class="modal-body" scroll-y>
         <view class="form-group">
           <view class="form-label">名字</view>
           <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
@@ -261,7 +380,7 @@
             <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
           </view>
         </view>
-      </view>
+      </scroll-view>
       <view class="modal-footer">
         <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
       </view>
@@ -269,4 +388,7 @@
   </view>
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+
+  <!-- 添加/编辑成员弹窗（统一走 member-modal 组件） -->
+  <member-modal show="{{memberModalShow}}" editId="{{memberModalEditId}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
 </view>

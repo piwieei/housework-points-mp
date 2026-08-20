@@ -13,6 +13,8 @@ Page({
   },
 
   onLoad() {
+    // 调试：定位 onboarding 空白问题
+    console.log('[onboarding] onLoad', { members: Store.getMembers().length, isEmpty: Store.isEmpty() });
     // 已有成员（异常进入）则直接去首页
     if (Store.getMembers().length > 0) {
       wx.switchTab({ url: '/pages/home/index' });
@@ -28,6 +30,7 @@ Page({
       members: Store.getMembers().map(m => ({
         id: m.id,
         avatar: m.avatar,
+        avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
       })),

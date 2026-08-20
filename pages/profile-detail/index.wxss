@@ -16,8 +16,8 @@
 }
 
 .btn-add {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #FFC93C;
   border: 2px solid #1A1A1A;
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   color: #1A1A1A;
   flex-shrink: 0;
@@ -61,7 +61,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
@@ -81,10 +81,10 @@
 }
 
 .profile-item-meta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
   margin-top: 2px;
 }
 
@@ -92,8 +92,8 @@
 .profile-item-meta.penalty { color: #DC2626; opacity: 1; }
 
 .icon-btn {
-  width: 28px;
-  height: 28px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   background: #F3F4F6;
   border: 2px solid #1A1A1A;
@@ -157,7 +157,7 @@
   font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
-  opacity: 0.5;
+  opacity: 0.7;
   text-align: center;
   padding: 12px 0;
   border: 2px dashed #D1D5DB;
@@ -177,6 +177,117 @@
 .feedback-emoji { font-size: 56px; line-height: 1; margin-bottom: 12px; }
 .feedback-title { font-size: 20px; font-weight: 900; color: #1A1A1A; margin-bottom: 8px; }
 .feedback-text { font-size: 14px; font-weight: 600; color: #1A1A1A; opacity: 0.7; line-height: 1.7; }
+
+/* ==================== 用户反馈（新结构：输入 + 三按钮） ==================== */
+
+.fb-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 16px;
+}
+
+.fb-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: #1A1A1A;
+  margin-bottom: 10px;
+}
+
+.fb-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 160px;
+  padding: 12px;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #1A1A1A;
+  background: #FFFFFF;
+}
+
+.fb-ph { color: #9CA3AF; }
+
+.fb-count {
+  text-align: right;
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 6px;
+}
+
+/* 主操作按钮（品牌黄 + 黑边 + 硬投影） */
+.fb-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px;
+  border-radius: 12px;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.4;
+  margin-top: 14px;
+}
+
+.fb-btn-primary {
+  background: #FFC93C;
+  color: #1A1A1A;
+  border: 2px solid #1A1A1A;
+  box-shadow: 4px 4px 0 #1A1A1A;
+}
+
+/* 次要按钮（白底 + 黑虚线边） */
+.fb-btn-ghost {
+  background: #FFFFFF;
+  color: #1A1A1A;
+  border: 2px dashed #1A1A1A;
+}
+
+/* button 元素（open-type=contact）需重置小程序默认样式，与 view 边框完全对齐 */
+button.fb-btn-ghost {
+  display: block;          /* 块级，避免 inline-block 幽灵空白 */
+  width: 100%;
+  box-sizing: border-box;
+  margin: 14px 0 0 0;       /* 与 .fb-btn 一致（margin-top 14, others 0） */
+  padding: 14px 0;         /* 与 .fb-btn 一致（水平 0，由 width 撑满） */
+  min-width: 0;
+  border-radius: 12px;
+  font-size: 16px;         /* 强制重置 button 默认字号 */
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: center;
+  letter-spacing: normal;  /* 避免 button 默认字符间距 */
+}
+
+button.fb-btn-ghost::after {
+  border: none;            /* 去掉 button::after 默认边框 */
+}
+
+/* 我的反馈列表弹窗 */
+.fb-item {
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.fb-item-text {
+  font-size: 14px;
+  font-weight: 600;
+  color: #1A1A1A;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.fb-item-date {
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 6px;
+}
 /* ==================== 成员管理（当前用户卡 + 列表） ==================== */
 
 /* 当前用户特殊卡 */
@@ -203,7 +314,7 @@
   justify-content: center;
   font-size: 24px;
   font-weight: 900;
-  color: #FFFFFF;
+  color: #1A1A1A;
   flex-shrink: 0;
   box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
 }
@@ -214,7 +325,7 @@
 }
 
 .pd-current-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   color: #1A1A1A;
   margin-bottom: 6px;
@@ -236,16 +347,16 @@
   border: 1.5px solid #16A34A;
   border-radius: 999px;
   padding: 1px 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
 }
 
-.pd-current-sep { color: #1A1A1A; opacity: 0.4; }
+.pd-current-sep { color: #1A1A1A; opacity: 0.6; }
 
 .pd-current-points { color: #1A1A1A; font-weight: 800; }
 
 .pd-current-status {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #16A34A;
   background: #DCFCE7;
@@ -267,7 +378,7 @@
 }
 
 .pd-role-badge {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 800;
   border-radius: 999px;
   padding: 1px 8px;
@@ -280,10 +391,10 @@
 .pd-role-badge.role-elder { background: #DBEAFE; color: #1E40AF; border: 1px solid #93C5FD; }
 
 .section-header-count {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
   background: #F3F4F6;
   border: 1.5px solid #1A1A1A;
   border-radius: 999px;
@@ -324,7 +435,7 @@
   border: 2px solid #1A1A1A;
   border-radius: 14px;
   box-shadow: 4px 4px 0 #1A1A1A;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 800;
 }
 
@@ -341,6 +452,9 @@
   padding: 8px 12px;
   margin-top: 4px;
   flex-shrink: 0;
+  position: sticky;   /* 页面滚动时搜索栏吸顶固定 */
+  top: 0;
+  z-index: 10;
 }
 
 .pd-search-clear {
@@ -367,13 +481,17 @@
   margin-top: 12px;
 }
 
-/* 左侧固定分类（不随滚动） */
+/* 左侧固定分类（不随滚动；页面滚动时吸在搜索框下方） */
 .pd-cat-sidebar {
   width: 92px;
   background: transparent;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
+  align-self: flex-start;   /* 不被 flex 拉伸到整栏高 */
+  position: sticky;          /* 页面滚动时左侧栏固定 */
+  top: 56px;
+  z-index: 10;
 }
 
 .pd-cat-item {
@@ -397,9 +515,9 @@
   transform: translate(-1px, -1px);
 }
 
-.pd-cat-icon { font-size: 22px; }
+.pd-cat-icon { font-size: 26px; }
 .pd-cat-name {
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   color: #1A1A1A;
   line-height: 1.2;
@@ -478,7 +596,7 @@
 }
 
 .pd-task-amount {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   margin-top: 2px;
 }
@@ -487,8 +605,8 @@
 .pd-task-amount.penalty { color: #DC2626; }
 
 .pd-checkin-btn {
-  width: 30px;
-  height: 30px;
+  width: 36px;
+  height: 36px;
   border-radius: 8px;
   background: #DCFCE7;
   border: 2px solid #1A1A1A;
@@ -500,4 +618,46 @@
   font-weight: 900;
   color: #16A34A;
   flex-shrink: 0;
+}
+
+/* 无左栏时滚动列表占满整宽（基础任务） */
+.pd-list-full {
+  width: 100%;
+}
+
+/* ==================== 奖励设置：双新增入口 ==================== */
+
+.pd-add-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+  flex-shrink: 0;
+}
+
+.pd-add-mini {
+  flex: 1;
+  text-align: center;
+  padding: 9px 0;
+  background: #FFC93C;
+  color: #1A1A1A;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 2px 2px 0 #1A1A1A;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+/* rewards 模式：底部吸底双按钮留位 */
+.pd-wrap-rewards {
+  padding-bottom: 70px;
+}
+
+/* 吸底双按钮（与其他界面的吸底新增按钮位置一致） */
+.pd-add-row-fixed {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  margin-top: 0;
 }

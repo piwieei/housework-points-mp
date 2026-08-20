@@ -6,6 +6,9 @@
   display: flex;
   background: #FFFFFF;
   border-top: 2px solid #1A1A1A;
+  border-top-left-radius: 24px;
+  border-top-right-radius: 24px;
+  box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.08);
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   z-index: 100;
 }

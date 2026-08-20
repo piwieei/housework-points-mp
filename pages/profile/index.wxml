@@ -7,24 +7,40 @@
   <!-- ==================== 个人资料卡 ==================== -->
   <view class="pf-card pf-profile">
     <view class="pf-profile-top">
-      <view class="pf-avatar" style="background: {{profile.color}}">{{profile.avatar}}</view>
+      <view class="pf-avatar">
+        <image wx:if="{{profile.avatarFile}}" src="{{profile.avatarFile}}" class="pf-avatar-img" mode="aspectFill" />
+        <text wx:else>{{profile.avatar}}</text>
+      </view>
       <view class="pf-profile-info">
         <view class="pf-name-row">
           <text class="pf-name">{{profile.name}}</text>
-          <text class="pf-level-badge">{{profile.levelBadge}}</text>
         </view>
-        <view class="pf-balance-row">
-          <text class="pf-balance">{{profile.balance}}</text>
-          <text class="pf-balance-label">积分</text>
-        </view>
+        <view class="pf-level-badge">{{profile.levelBadge}}</view>
+      </view>
+      <!-- 改头像 / 改昵称 按钮（统一 view 元素，宽度一致） -->
+      <view class="pf-edit-actions">
+        <view class="pf-edit-btn" hover-class="btn-pressed" bindtap="onChooseAvatar">改头像</view>
+        <view class="pf-edit-btn" hover-class="btn-pressed" bindtap="onEditName">改昵称</view>
       </view>
     </view>
     <!-- 等级进度条 -->
     <view class="pf-level-bar">
       <view class="pf-level-track">
-        <view class="pf-level-fill" style="width: {{profile.levelProgress}}%"></view>
+        <view class="pf-level-fill" style="transform: scaleX({{profile.levelProgress / 100}}); transform-origin: left"></view>
       </view>
       <view class="pf-level-text">{{profile.levelText}}</view>
+    </view>
+  </view>
+
+  <!-- ==================== 改昵称弹窗（居中 + 双按钮） ==================== -->
+  <view wx:if="{{editNameShow}}" class="modal-overlay pf-name-modal" catchtouchmove="noop" bindtap="onCloseEditName">
+    <view class="modal pf-name-modal-box" catchtap="noop">
+      <view class="pf-name-modal-title">改昵称</view>
+      <input class="pf-name-modal-input" placeholder="输入新昵称" value="{{editNameValue}}" maxlength="12" bindinput="onEditNameInput" focus="{{editNameShow}}" />
+      <view class="pf-name-modal-actions">
+        <view class="pf-name-modal-btn pf-name-modal-btn-cancel" hover-class="btn-pressed" bindtap="onCloseEditName">取消</view>
+        <view class="pf-name-modal-btn pf-name-modal-btn-save" hover-class="btn-pressed" bindtap="onConfirmEditName">保存</view>
+      </view>
     </view>
   </view>
 
@@ -102,7 +118,7 @@
         <view class="modal-title">{{modal.title}}</view>
         <view class="modal-close" bindtap="onCloseModal">✕</view>
       </view>
-      <view class="modal-body">
+      <scroll-view class="modal-body" scroll-y>
         <view class="form-group">
           <view class="form-label">名字</view>
           <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
@@ -134,7 +150,7 @@
             <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
           </view>
         </view>
-      </view>
+      </scroll-view>
       <view class="modal-footer">
         <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
       </view>
@@ -142,4 +158,7 @@
   </view>
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+
+  <!-- 添加成员弹窗（新增/编辑统一走 member-modal 组件） -->
+  <member-modal show="{{memberModalShow}}" editId="{{memberModalEditId}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
 </view>

@@ -31,7 +31,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 18px;
+  font-size: 20px;
   flex-shrink: 0;
 }
 
@@ -47,7 +47,7 @@
 }
 
 .profile-item-meta {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
   opacity: 0.7;
@@ -105,7 +105,45 @@
 .pf-profile-top {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+}
+
+/* 改头像 / 改昵称 按钮组（资料卡右上角竖排） */
+.pf-edit-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+  margin-left: auto;       /* 推到最右 */
+  align-items: flex-end;  /* 按钮靠右对齐（覆盖默认 stretch） */
+}
+
+.pf-edit-btn {
+  font-size: 12px;
+  font-weight: 800;
+  color: #1A1A1A;               /* 黑字（全站配色） */
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;     /* 黑边（全站配色） */
+  border-radius: 999px;
+  box-shadow: 2px 2px 0 #1A1A1A; /* 黑色硬投影（全站配色） */
+  padding: 6px 0;               /* 上下 padding，水平由 width 控制 */
+  text-align: center;
+  white-space: nowrap;
+  line-height: 1.2;
+  margin: 0;
+  width: 120rpx;                /* 固定宽度统一两个按钮（3 字 + 宽松留白） */
+  box-sizing: border-box;
+}
+
+/* 改头像/改昵称均为 view 元素，无 button 原生默认样式；min-width 兜底防未来误用 button */
+button.pf-edit-btn {
+  min-width: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+button.pf-edit-btn::after {
+  border: none; /* 去掉 button::after 默认边框 */
 }
 
 .pf-avatar {
@@ -119,6 +157,15 @@
   justify-content: center;
   font-size: 30px;
   flex-shrink: 0;
+  overflow: hidden;          /* 头像图片裁剪为圆形 */
+  background: #F3F4F6;
+}
+
+/* 头像图片（用户上传后） */
+.pf-avatar-img {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
 .pf-profile-info {
@@ -127,27 +174,31 @@
 }
 
 .pf-name-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
+  min-width: 0;            /* 允许内部 text 收缩（配合 .pf-name ellipsis 生效） */
 }
 
 .pf-name {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   color: #1A1A1A;
+  display: block;          /* block 容器内 text 仍可省略号 */
+  max-width: 100%;
+  overflow: hidden;        /* 长名字省略号 */
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .pf-level-badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   color: #166534;
   background: #DCFCE7;
   border: 1.5px solid #16A34A;
   border-radius: 999px;
-  padding: 2px 10px;
-  flex-shrink: 0;
+  padding: 2px 8px;
+  width: fit-content;      /* 关键：按内容收缩，不撑满父容器 */
+  margin-top: 2px;
 }
 
 .pf-balance-row {
@@ -167,7 +218,7 @@
   font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 /* 等级进度条 */
@@ -184,11 +235,12 @@
   height: 100%;
   background: #FFC93C;
   border-radius: 999px;
-  transition: width 0.3s;
+  transition: transform 0.3s;
+  transform-origin: left;
 }
 
 .pf-level-text {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
   opacity: 0.7;
@@ -218,10 +270,10 @@
 }
 
 .pf-stat-label {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   color: #1A1A1A;
-  opacity: 0.6;
+  opacity: 0.7;
 }
 
 .pf-stat-divider {
@@ -246,7 +298,7 @@
 .pf-menu-item:last-child { border-bottom: none; }
 
 .pf-menu-icon {
-  font-size: 18px;
+  font-size: 20px;
   width: 28px;
   text-align: center;
   flex-shrink: 0;
@@ -254,16 +306,16 @@
 
 .pf-menu-label {
   flex: 1;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #1A1A1A;
 }
 
 .pf-menu-arrow {
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 900;
   color: #1A1A1A;
-  opacity: 0.4;
+  opacity: 0.6;
   transition: transform 0.2s;
 }
 
@@ -283,7 +335,7 @@
 }
 
 .pf-sub-title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 800;
   color: #1A1A1A;
   opacity: 0.7;
@@ -292,10 +344,10 @@
 /* 底部链接 */
 .pf-footer-links {
   text-align: center;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
-  opacity: 0.5;
+  opacity: 0.7;
   padding: 16px 0 8px;
 }
 
@@ -306,9 +358,76 @@
   font-size: 12px;
   font-weight: 600;
   color: #1A1A1A;
-  opacity: 0.5;
+  opacity: 0.7;
   text-align: center;
   padding: 12px 0;
   border: 2px dashed #D1D5DB;
   border-radius: 12px;
+}
+
+/* ==================== 改昵称弹窗（居中 + 双按钮） ==================== */
+
+/* 覆盖全局 .modal-overlay 底部对齐 → 改为居中 */
+.pf-name-modal.modal-overlay {
+  align-items: center;          /* 覆盖全局 flex-end */
+}
+
+.pf-name-modal-box {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 5px 5px 0 #1A1A1A;
+  width: min(560rpx, 78vw);
+  padding: 24rpx 32rpx 28rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.pf-name-modal-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+  text-align: center;
+  padding: 8rpx 0;
+}
+
+.pf-name-modal-input {
+  border: 2px solid #1A1A1A;
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 24rpx 24rpx;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1A1A1A;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 90rpx;          /* 加大输入框高度，与参考图一致 */
+  line-height: 1.4;          /* 文字垂直居中 */
+}
+
+.pf-name-modal-actions {
+  display: flex;
+  gap: 12rpx;
+  margin-top: 4rpx;
+}
+
+.pf-name-modal-btn {
+  flex: 1;
+  padding: 16rpx 0;
+  border-radius: 12px;
+  border: 2px solid #1A1A1A;
+  font-size: 16px;
+  font-weight: 800;
+  text-align: center;
+}
+
+.pf-name-modal-btn-cancel {
+  background: #FFFFFF;
+  color: #1A1A1A;
+}
+
+.pf-name-modal-btn-save {
+  background: #FFC93C;          /* 与全站 .btn-primary 一致：品牌黄 */
+  color: #1A1A1A;               /* 黑字，对比度 5.5:1 ✓ */
 }

@@ -2,6 +2,7 @@
   "navigationBarTitleText": "成就",
   "usingComponents": {
     "member-bar": "/components/member-bar/index",
-    "member-modal": "/components/member-modal/index"
+    "member-modal": "/components/member-modal/index",
+    "member-avatar": "/components/member-avatar/index"
   }
 }
