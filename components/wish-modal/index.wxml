@@ -1,0 +1,35 @@
+<view wx:if="{{show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onClose">
+  <view class="modal" catchtap="noop">
+    <view class="modal-header">
+      <view class="modal-title">{{title}}</view>
+      <view class="modal-close" bindtap="onClose">✕</view>
+    </view>
+    <view class="modal-body">
+      <view wx:if="{{withName !== false}}" class="form-group">
+        <view class="form-label">名称</view>
+        <input class="form-input" placeholder="输入名称" value="{{name}}" bindinput="onName" />
+      </view>
+      <view wx:if="{{withAmount}}" class="form-group">
+        <view class="form-label">{{amountLabel}}（元）</view>
+        <input class="form-input" type="digit" placeholder="如 50" value="{{amount}}" bindinput="onAmount" />
+      </view>
+      <view wx:if="{{withDesc}}" class="form-group">
+        <view class="form-label">描述（可选）</view>
+        <input class="form-input" placeholder="补充说明" value="{{desc}}" bindinput="onDesc" />
+      </view>
+      <view wx:if="{{withIcon}}" class="form-group">
+        <view class="form-label">图标</view>
+        <view class="emoji-grid">
+          <view
+            class="emoji-cell {{icon === item ? 'sel' : ''}}"
+            wx:for="{{emojis}}" wx:key="index"
+            data-icon="{{item}}" bindtap="onIcon"
+          >{{item}}</view>
+        </view>
+      </view>
+    </view>
+    <view class="modal-footer">
+      <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSave">保存</view>
+    </view>
+  </view>
+</view>

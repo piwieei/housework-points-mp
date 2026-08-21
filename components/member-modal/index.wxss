@@ -58,10 +58,13 @@
 
 /* ===== 内容 ===== */
 .mm-body {
-  max-height: 75vh;
+  flex: 1;                /* 占满 header + footer 之间的剩余空间 */
+  min-height: 0;          /* flex item 必须 min-height:0 才可收缩 */
   padding: 32rpx 28rpx;
   box-sizing: border-box;
   width: 100%;
+  overflow-y: auto;       /* CSS 滚动（普通 view，scroll-view 组件 flex 高度不可靠） */
+  -webkit-overflow-scrolling: touch;
 }
 
 /* 大头像 */

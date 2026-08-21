@@ -58,8 +58,10 @@
   padding: 16px 18px;
   width: 100%;
   box-sizing: border-box;
-  max-height: 75vh;
-  overflow: hidden;
+  flex: 1;                /* 占满 header + footer 之间的剩余空间 */
+  min-height: 0;          /* flex item 必须 min-height:0 才可收缩 */
+  overflow-y: auto;       /* CSS 滚动（普通 view，scroll-view 组件 flex 高度不可靠） */
+  -webkit-overflow-scrolling: touch;
 }
 
 .modal-footer {

@@ -104,9 +104,6 @@ Component({
         Store.setSelectedMemberId(member.id);
         wx.showToast({ title: `已添加「${member.name}」`, icon: 'none' });
       }
-      // 调试：确认 avatarFile 是否真正写入
-      const saved = member && member.avatarFile;
-      console.log('[member-modal] finishSave', this.data.editId ? 'EDIT' : 'ADD', 'avatarFile=', saved);
       this.triggerEvent('saved', { member });
     },
 

@@ -3,15 +3,14 @@ const Store = require('../../utils/store.js');
 const TASK_EMOJIS = ['🧹', '🍽️', '🚿', '👕', '🍳', '🛏️', '🗑️', '🪟', '🌿', '🐶', '📦', '🧽', '🪣', '🧺', '🔧', '🚗', '📚', '🧑‍🍳', '💧', '🪞'];
 const PENALTY_EMOJIS = ['🤐', '🚽', '✏️', '😤', '🧸', '⏰', '🙀', '📢', '😡', '👊', '💢', '📱', '🖥️', '🎮', '🍬', '💤'];
 const BASIC_EMOJIS = ['✅', '🌙', '🧸', '🧦', '🍽️', '🪥', '📚', '🚿', '👕', '🛏️', '💧', '🪞'];
-const WISH_EMOJIS = ['🌟', '🧱', '🎡', '📚', '🚲', '🎮', '🧸', '🏖️', '✈️', '🎨', '🎸', '⚽', '🏊', '🎢', '🎂', '🎁', '📱', '💻'];
-const REWARD_EMOJIS = ['🎁', '🎬', '🎮', '🍦', '💰', '📱', '🎯', '🍕', '🎠', '🛍️', '🎪', '⭐', '🏆', '🍫', '🎈', '🎟️', '📺', '🧸'];
+// WISH_EMOJIS / REWARD_EMOJIS 已迁移到 components/wish-modal 内部（两页共用）
 
 // type → 导航栏标题
 const TYPE_TITLE = {
   members: '成员管理',
-  tasks: '任务管理',
-  basic: '基础零花钱任务',
-  rewards: '奖励设置',
+  tasks: '日常任务设置',
+  basic: '基础零花钱设置',
+  rewards: '兑换奖励设置',
   settings: '设置',
   feedback: '用户反馈',
 };
@@ -63,6 +62,8 @@ Page({
     toast: { show: false, text: '' },
     memberModalShow: false,
     memberModalEditId: '',
+    // wish-modal 弹窗控制（替换原通用 modal 的 wish/reward 模式）
+    wishModal: { show: false, mode: 'wish', editId: '' },
     // 用户反馈
     feedbackContent: '',
     feedbackList: [],
@@ -441,38 +442,13 @@ Page({
   // ============ 心愿 ============
 
   onAddWish() {
-    this.openModal({
-      mode: 'wish',
-      title: '添加心愿',
-      name: '',
-      amount: '50',
-      desc: '',
-      icon: '🌟',
-      amountLabel: '目标金额',
-      withAmount: true,
-      withIcon: true,
-      withDesc: true,
-      emojis: WISH_EMOJIS,
-    });
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
   },
 
   onEditWish(e) {
-    const w = Store.getWish(e.currentTarget.dataset.wishId);
-    if (!w) return;
-    this.openModal({
-      mode: 'wish',
-      title: '编辑心愿',
-      id: w.id,
-      name: w.name,
-      amount: String(w.targetAmount),
-      desc: w.description || '',
-      icon: w.icon,
-      amountLabel: '目标金额',
-      withAmount: true,
-      withIcon: true,
-      withDesc: true,
-      emojis: WISH_EMOJIS,
-    });
+    const id = e.currentTarget.dataset.wishId;
+    if (!Store.getWish(id)) return;
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
   },
 
   onDeleteWish(e) {
@@ -494,38 +470,13 @@ Page({
   // ============ 奖品 ============
 
   onAddReward() {
-    this.openModal({
-      mode: 'reward',
-      title: '添加奖品',
-      name: '',
-      amount: '5',
-      desc: '',
-      icon: '🎁',
-      amountLabel: '兑换金额',
-      withAmount: true,
-      withIcon: true,
-      withDesc: true,
-      emojis: REWARD_EMOJIS,
-    });
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
   },
 
   onEditReward(e) {
-    const r = Store.getReward(e.currentTarget.dataset.rewardId);
-    if (!r) return;
-    this.openModal({
-      mode: 'reward',
-      title: '编辑奖品',
-      id: r.id,
-      name: r.name,
-      amount: String(r.amount),
-      desc: r.description || '',
-      icon: r.icon,
-      amountLabel: '兑换金额',
-      withAmount: true,
-      withIcon: true,
-      withDesc: true,
-      emojis: REWARD_EMOJIS,
-    });
+    const id = e.currentTarget.dataset.rewardId;
+    if (!Store.getReward(id)) return;
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
   },
 
   onDeleteReward(e) {
@@ -544,6 +495,15 @@ Page({
     });
   },
 
+  // wish-modal 公共组件事件
+  onWishModalClose() {
+    this.setData({ 'wishModal.show': false });
+  },
+  onWishModalSaved() {
+    this.setData({ 'wishModal.show': false });
+    this.render();
+  },
+
   // ============ 设置 ============
 
   onEditBaseAmount() {
@@ -553,6 +513,8 @@ Page({
       name: '',
       amount: String(this.data.baseAmount),
       withAmount: true,
+      withName: false,        // 全局设置，不需要名字栏
+      centered: true,         // 居中弹窗（小弹窗更适合居中）
     });
   },
 
@@ -614,29 +576,9 @@ Page({
         Store.addBasicTask({ name: m.name, icon: m.icon });
         this.showToast('任务已添加');
       }
-    } else if (m.mode === 'wish') {
-      if (!m.name.trim()) { this.showToast('请输入心愿名称'); return; }
-      const target = parseFloat(m.amount);
-      if (isNaN(target) || target <= 0) { this.showToast('请输入有效目标金额'); return; }
-      if (m.id) {
-        Store.updateWish(m.id, { name: m.name, icon: m.icon, targetAmount: target, description: m.desc });
-        this.showToast('心愿已更新');
-      } else {
-        Store.addWish({ memberId: this.data.selectedMemberId, name: m.name, icon: m.icon, targetAmount: target, description: m.desc });
-        this.showToast('心愿已添加');
-      }
-    } else if (m.mode === 'reward') {
-      if (!m.name.trim()) { this.showToast('请输入奖品名称'); return; }
-      const amount = parseFloat(m.amount);
-      if (isNaN(amount) || amount <= 0) { this.showToast('请输入有效金额'); return; }
-      if (m.id) {
-        Store.updateReward(m.id, { name: m.name, icon: m.icon, amount, description: m.desc });
-        this.showToast('奖品已更新');
-      } else {
-        Store.addReward({ name: m.name, icon: m.icon, amount, description: m.desc });
-        this.showToast('奖品已添加');
-      }
-    } else if (m.mode === 'setting') {
+    } else if (m.mode === 'wish' || m.mode === 'reward') {
+      // wish/reward 已迁移到 wish-modal 公共组件，不再走通用 modal
+      // （兼容历史调用，实际永远不会命中） else if (m.mode === 'setting') {
       const v = parseFloat(m.amount);
       Store.updateSettings({ weeklyBaseAmount: isNaN(v) || v <= 0 ? 2 : v });
       this.showToast('已更新');

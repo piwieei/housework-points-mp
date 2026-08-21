@@ -371,7 +371,6 @@ Page({
     const id = (e.detail && e.detail.id)
             || (e.currentTarget && (e.currentTarget.dataset.id || e.currentTarget.dataset.memberId))
             || (e.target && (e.target.dataset.id || e.target.dataset.memberId));
-    console.log('[home] onSelectMember', { resolvedId: id, currentSel: this.data.selectedMemberId, event: e });
     if (!id || id === this.data.selectedMemberId) return;
     Store.setSelectedMemberId(id);
     this.setData({ selectedMemberId: id });

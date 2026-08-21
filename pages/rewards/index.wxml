@@ -84,38 +84,18 @@
     <view class="wish-achieved-amount">-¥{{item.amount}}</view>
   </view>
 
-  <!-- 通用表单弹窗（心愿/奖励） -->
-  <view wx:if="{{modal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseModal">
-    <view class="modal" catchtap="noop">
-      <view class="modal-header">
-        <view class="modal-title">{{modal.title}}</view>
-        <view class="modal-close" bindtap="onCloseModal">✕</view>
-      </view>
-      <scroll-view class="modal-body" scroll-y>
-        <view class="form-group">
-          <view class="form-label">名称</view>
-          <input class="form-input" placeholder="输入名称" value="{{modal.name}}" bindinput="onModalName" />
-        </view>
-        <view class="form-group">
-          <view class="form-label">{{modal.amountLabel}}（元）</view>
-          <input class="form-input" type="digit" placeholder="如 50" value="{{modal.amount}}" bindinput="onModalAmount" />
-        </view>
-        <view class="form-group">
-          <view class="form-label">描述（可选）</view>
-          <input class="form-input" placeholder="补充说明" value="{{modal.desc}}" bindinput="onModalDesc" />
-        </view>
-        <view class="form-group">
-          <view class="form-label">图标</view>
-          <view class="emoji-grid">
-            <view class="emoji-cell {{modal.icon === item ? 'sel' : ''}}" wx:for="{{modal.emojis}}" wx:key="index" data-icon="{{item}}" bindtap="onModalIcon">{{item}}</view>
-          </view>
-        </view>
-      </scroll-view>
-      <view class="modal-footer">
-        <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
-      </view>
-    </view>
-  </view>
+  <!-- 心愿/奖励弹窗：统一走 wish-modal 公共组件（彻底消除重复） -->
+  <wish-modal
+    show="{{wishModal.show}}"
+    mode="{{wishModal.mode}}"
+    editId="{{wishModal.editId}}"
+    withName="{{true}}"
+    withAmount="{{true}}"
+    withDesc="{{true}}"
+    withIcon="{{true}}"
+    bind:close="onWishModalClose"
+    bind:saved="onWishModalSaved"
+  />
 
   <!-- 兑换/达成成功气泡 -->
   <view class="redeem-bubbles">

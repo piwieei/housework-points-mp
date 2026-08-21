@@ -6,8 +6,7 @@ const ICON_COLORS = [
   '#FFD93D', '#6CC3D5', '#F7B267', '#82E0AA',
   '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471',
 ];
-const WISH_EMOJIS = ['🌟', '🧱', '🎡', '📚', '🚲', '🎮', '🧸', '🏖️', '✈️', '🎨', '🎸', '⚽', '🏊', '🎢', '🎂', '🎁', '📱', '💻'];
-const REWARD_EMOJIS = ['🎁', '🎬', '🎮', '🍦', '💰', '📱', '🎯', '🍕', '🎠', '🛍️', '🎪', '⭐', '🏆', '🍫', '🎈', '🎟️', '📺', '🧸'];
+// WISH_EMOJIS / REWARD_EMOJIS 已迁移到 components/wish-modal 内部（两页共用）
 
 Page({
   data: {
@@ -19,18 +18,8 @@ Page({
     wishes: [],
     rewards: [],
     achievedWishes: [],
-    modal: {
-      show: false,
-      mode: '',
-      title: '',
-      id: '',
-      name: '',
-      amount: '',
-      desc: '',
-      icon: '',
-      emojis: [],
-      amountLabel: '金额',
-    },
+    // wish-modal 弹窗控制（替换原通用 modal）
+    wishModal: { show: false, mode: 'wish', editId: '' },
     toast: { show: false, text: '' },
     // 兑换成功反馈
     redeemBubbles: [],
@@ -260,24 +249,7 @@ Page({
   },
 
   // ==================== 心愿/奖励 增删改 ====================
-
-  openModal(cfg) {
-    this.setData({
-      modal: {
-        show: true,
-        mode: '',
-        title: '',
-        id: '',
-        name: '',
-        amount: '',
-        desc: '',
-        icon: '',
-        emojis: [],
-        amountLabel: '金额',
-        ...cfg,
-      },
-    });
-  },
+  // openModal 已废弃：心愿/奖励弹窗统一由 wish-modal 公共组件处理（见 wishModal + onWishModal*）
 
   onCloseModal() {
     this.setData({ 'modal.show': false });
@@ -289,32 +261,13 @@ Page({
   onModalIcon(e) { this.setData({ 'modal.icon': e.currentTarget.dataset.icon }); },
 
   onAddWish() {
-    this.openModal({
-      mode: 'wish',
-      title: '添加心愿',
-      name: '',
-      amount: '50',
-      desc: '',
-      icon: '🌟',
-      emojis: WISH_EMOJIS,
-      amountLabel: '目标金额',
-    });
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
   },
 
   onEditWish(e) {
-    const w = Store.getWish(e.currentTarget.dataset.wishId);
-    if (!w) return;
-    this.openModal({
-      mode: 'wish',
-      title: '编辑心愿',
-      id: w.id,
-      name: w.name,
-      amount: String(w.targetAmount),
-      desc: w.description || '',
-      icon: w.icon,
-      emojis: WISH_EMOJIS,
-      amountLabel: '目标金额',
-    });
+    const id = e.currentTarget.dataset.wishId;
+    if (!Store.getWish(id)) return;
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
   },
 
   onDeleteWish(e) {
@@ -335,32 +288,13 @@ Page({
   },
 
   onAddReward() {
-    this.openModal({
-      mode: 'reward',
-      title: '添加奖励',
-      name: '',
-      amount: '5',
-      desc: '',
-      icon: '🎁',
-      emojis: REWARD_EMOJIS,
-      amountLabel: '兑换金额',
-    });
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
   },
 
   onEditReward(e) {
-    const r = Store.getReward(e.currentTarget.dataset.rewardId);
-    if (!r) return;
-    this.openModal({
-      mode: 'reward',
-      title: '编辑奖励',
-      id: r.id,
-      name: r.name,
-      amount: String(r.amount),
-      desc: r.description || '',
-      icon: r.icon,
-      emojis: REWARD_EMOJIS,
-      amountLabel: '兑换金额',
-    });
+    const id = e.currentTarget.dataset.rewardId;
+    if (!Store.getReward(id)) return;
+    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
   },
 
   onDeleteReward(e) {
@@ -380,34 +314,17 @@ Page({
     });
   },
 
-  onSaveModal() {
-    const m = this.data.modal;
-    if (m.mode === 'wish') {
-      if (!m.name.trim()) { this.showToast('请输入心愿名称'); return; }
-      const target = parseFloat(m.amount);
-      if (isNaN(target) || target <= 0) { this.showToast('请输入有效金额'); return; }
-      if (m.id) {
-        Store.updateWish(m.id, { name: m.name, icon: m.icon, targetAmount: target, description: m.desc });
-        this.showToast('心愿已更新');
-      } else {
-        Store.addWish({ memberId: this.data.memberId, name: m.name, icon: m.icon, targetAmount: target, description: m.desc });
-        this.showToast('心愿已添加');
-      }
-    } else if (m.mode === 'reward') {
-      if (!m.name.trim()) { this.showToast('请输入奖励名称'); return; }
-      const amount = parseFloat(m.amount);
-      if (isNaN(amount) || amount <= 0) { this.showToast('请输入有效金额'); return; }
-      if (m.id) {
-        Store.updateReward(m.id, { name: m.name, icon: m.icon, amount, description: m.desc });
-        this.showToast('奖励已更新');
-      } else {
-        Store.addReward({ name: m.name, icon: m.icon, amount, description: m.desc });
-        this.showToast('奖励已添加');
-      }
-    }
-    this.onCloseModal();
+  // wish-modal 组件事件（公共弹窗的关闭/保存）
+  onWishModalClose() {
+    this.setData({ 'wishModal.show': false });
+  },
+  onWishModalSaved() {
+    this.setData({ 'wishModal.show': false });
     this.render();
   },
+
+  // 兼容旧调用：onSaveModal 仍保留为空方法（防止有遗漏引用）
+  onSaveModal() { this.setData({ 'wishModal.show': false }); },
 
   showToast(text) {
     this.setData({ toast: { show: true, text } });

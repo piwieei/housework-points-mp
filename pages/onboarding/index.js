@@ -4,17 +4,13 @@ Page({
   data: {
     step: 1,
     members: [],
-    formName: '',
-    formAvatar: '🧒',
-    formColor: '#FF8B94',
     baseAmount: '2',
-    memberEmojis: ['👤', '👨', '👩', '🧒', '👶', '👴', '👵', '🧑', '👦', '👧', '🧔', '👨‍🦰', '👩‍🦰', '🧑‍🦱', '👩‍🦱'],
-    memberColors: ['#FF8B94', '#6CC3D5', '#F7DC6F', '#82E0AA', '#BB8FCE', '#F1948A', '#85C1E9', '#F8C471'],
+    formName: '',
+    avatar: '',
+    avatarFile: '',
   },
 
   onLoad() {
-    // 调试：定位 onboarding 空白问题
-    console.log('[onboarding] onLoad', { members: Store.getMembers().length, isEmpty: Store.isEmpty() });
     // 已有成员（异常进入）则直接去首页
     if (Store.getMembers().length > 0) {
       wx.switchTab({ url: '/pages/home/index' });
@@ -45,31 +41,68 @@ Page({
 
   // ============ Step 2 表单 ============
 
-  onName(e) { this.setData({ formName: e.detail.value }); },
-  onAvatar(e) { this.setData({ formAvatar: e.currentTarget.dataset.avatar }); },
-  onColor(e) { this.setData({ formColor: e.currentTarget.dataset.color }); },
   onBaseAmount(e) { this.setData({ baseAmount: e.detail.value }); },
 
-  onAddMember() {
-    const name = this.data.formName.trim();
+  onName(e) { this.setData({ formName: e.detail.value }); },
+
+  // 大头像点击 → 相册/拍照选图（与 member-modal 逻辑一致）
+  onChooseAvatar() {
+    wx.chooseMedia({
+      count: 1,
+      mediaType: ['image'],
+      sourceType: ['album', 'camera'],
+      sizeType: ['compressed'],
+      success: (res) => {
+        const tempPath = (res.tempFiles && res.tempFiles[0] && res.tempFiles[0].tempFilePath) || '';
+        if (!tempPath) return;
+        this.setData({ avatarFile: tempPath });
+      },
+      fail: () => {},
+    });
+  },
+
+  // 保存成员（内嵌表单：头像+名字+保存）
+  onSaveMember() {
+    const name = (this.data.formName || '').trim();
     if (!name) {
-      wx.showToast({ title: '请输入名字', icon: 'none' });
+      wx.showToast({ title: '请输入昵称', icon: 'none' });
       return;
     }
-    Store.addMember({
+    const data = {
       name,
-      avatar: this.data.formAvatar,
-      color: this.data.formColor,
-    });
-    // 保存基础零花钱设置
-    const v = parseFloat(this.data.baseAmount);
-    if (!isNaN(v) && v > 0) {
-      Store.updateSettings({ weeklyBaseAmount: v });
+      avatar: this.data.avatar || '👤',
+    };
+    if (this.data.avatarFile) {
+      this.saveAvatarFile(this.data.avatarFile, (savedPath) => {
+        if (savedPath) data.avatarFile = savedPath;
+        this.finishSave(data);
+      });
+    } else {
+      data.avatarFile = '';
+      this.finishSave(data);
     }
+  },
+
+  // 临时图 → 本地缓存文件（长期有效；官方推荐不传 filePath，用 res.savedFilePath）
+  saveAvatarFile(tempPath, cb) {
+    const fs = wx.getFileSystemManager();
+    fs.saveFile({
+      tempFilePath: tempPath,
+      success: (res) => cb(res.savedFilePath),
+      fail: (err) => {
+        console.error('[onboarding] saveFile fail:', err);
+        cb(tempPath);
+      },
+    });
+  },
+
+  finishSave(data) {
+    Store.addMember(data);
+    Store.setSelectedMemberId(Store.getMembers()[Store.getMembers().length - 1].id);
     this.refreshMembers();
     // 清空表单，准备下一位成员
-    this.setData({ formName: '', formAvatar: '🧒', formColor: '#FF8B94' });
-    wx.showToast({ title: `已添加「${name}」`, icon: 'none' });
+    this.setData({ formName: '', avatar: '', avatarFile: '' });
+    wx.showToast({ title: `已添加「${data.name}」`, icon: 'none' });
   },
 
   onStep2Next() {

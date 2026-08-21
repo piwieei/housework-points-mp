@@ -34,34 +34,30 @@
       </view>
     </view>
 
-    <!-- 成员表单 -->
+    <!-- 成员表单（内嵌：大头像 + 昵称 + 保存，风格与"我的家庭成员"一致） -->
     <view class="ob-card">
-      <view class="form-group">
-        <view class="form-label">名字</view>
-        <input class="form-input" placeholder="如：宝贝" value="{{formName}}" bindinput="onName" maxlength="8" />
-      </view>
-      <view class="form-group">
-        <view class="form-label">头像</view>
-        <view class="emoji-grid">
-          <view
-            class="emoji-cell {{formAvatar === item ? 'sel' : ''}}"
-            wx:for="{{memberEmojis}}" wx:key="index"
-            data-avatar="{{item}}" bindtap="onAvatar"
-          >{{item}}</view>
+      <view class="ob-member-form">
+
+        <!-- 大头像（点击选图，与 member-modal 一致） -->
+        <view class="ob-avatar-wrap">
+          <view class="ob-avatar" hover-class="btn-pressed" bindtap="onChooseAvatar">
+            <image wx:if="{{avatarFile}}" src="{{avatarFile}}" class="ob-avatar-img" mode="aspectFill" />
+            <text wx:else class="ob-avatar-emoji">{{avatar || '❓'}}</text>
+            <view class="ob-avatar-cam">📷</view>
+          </view>
+          <view class="ob-avatar-hint">点击设置头像</view>
         </view>
-      </view>
-      <view class="form-group">
-        <view class="form-label">颜色</view>
-        <view class="color-grid">
-          <view
-            class="color-cell {{formColor === item ? 'sel' : ''}}"
-            wx:for="{{memberColors}}" wx:key="index"
-            style="background: {{item}}"
-            data-color="{{item}}" bindtap="onColor"
-          ></view>
+
+        <!-- 昵称 -->
+        <view class="form-group">
+          <view class="form-label">昵称</view>
+          <input class="form-input" placeholder="例如：宝贝 / 爸爸" placeholder-class="form-input-ph" value="{{formName}}" bindinput="onName" maxlength="12" />
         </view>
+
+        <!-- 保存（新增） -->
+        <view class="btn btn-primary ob-btn ob-save-btn" hover-class="btn-pressed" bindtap="onSaveMember">保存</view>
+
       </view>
-      <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onAddMember">＋ 添加这位成员</view>
     </view>
 
     <!-- 基础零花钱设置 -->
@@ -76,7 +72,7 @@
       </view>
     </view>
 
-    <view class="btn btn-cancel ob-btn" hover-class="btn-pressed" bindtap="onStep2Next">下一步 →</view>
+    <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onStep2Next">下一步 →</view>
     <view wx:if="{{members.length === 0}}" class="ob-hint">请至少添加一位成员才能继续</view>
   </block>
 

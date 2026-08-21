@@ -75,21 +75,21 @@
     <!-- 任务管理 -->
     <view class="pf-menu-item" hover-class="item-pressed" data-type="tasks" bindtap="onGoDetail">
       <text class="pf-menu-icon">⚙️</text>
-      <text class="pf-menu-label">任务管理</text>
+      <text class="pf-menu-label">日常任务设置</text>
       <text class="pf-menu-arrow">›</text>
     </view>
 
     <!-- 基础零花钱任务 -->
     <view class="pf-menu-item" hover-class="item-pressed" data-type="basic" bindtap="onGoDetail">
       <text class="pf-menu-icon">💵</text>
-      <text class="pf-menu-label">基础零花钱任务</text>
+      <text class="pf-menu-label">基础零花钱设置</text>
       <text class="pf-menu-arrow">›</text>
     </view>
 
     <!-- 奖励设置 -->
     <view class="pf-menu-item" hover-class="item-pressed" data-type="rewards" bindtap="onGoDetail">
       <text class="pf-menu-icon">🎁</text>
-      <text class="pf-menu-label">奖励设置</text>
+      <text class="pf-menu-label">兑换奖励设置</text>
       <text class="pf-menu-arrow">›</text>
     </view>
 
@@ -118,7 +118,7 @@
         <view class="modal-title">{{modal.title}}</view>
         <view class="modal-close" bindtap="onCloseModal">✕</view>
       </view>
-      <scroll-view class="modal-body" scroll-y>
+      <view class="modal-body">
         <view class="form-group">
           <view class="form-label">名字</view>
           <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
@@ -150,7 +150,7 @@
             <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
           </view>
         </view>
-      </scroll-view>
+      </view>
       <view class="modal-footer">
         <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
       </view>

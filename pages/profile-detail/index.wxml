@@ -330,26 +330,26 @@
           <view class="modal-title">我的反馈</view>
           <view class="modal-close" bindtap="onCloseFeedbackList">✕</view>
         </view>
-        <scroll-view class="modal-body" scroll-y>
+        <view class="modal-body">
           <view wx:if="{{feedbackList.length === 0}}" class="empty-hint" style="text-align:center;padding:30px 0">还没有提交过反馈</view>
           <view class="fb-item" wx:for="{{feedbackList}}" wx:key="id">
             <view class="fb-item-text">{{item.content}}</view>
             <view class="fb-item-date">{{item.dateText}}</view>
           </view>
-        </scroll-view>
+        </view>
       </view>
     </view>
   </block>
 
-  <!-- ==================== 通用表单弹窗 ==================== -->
-  <view wx:if="{{modal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseModal">
-    <view class="modal" catchtap="noop">
+  <!-- ==================== 通用表单弹窗（成员/任务/基础任务/设置） ==================== -->
+  <view wx:if="{{modal.show}}" class="modal-overlay {{modal.centered ? 'modal-center' : ''}}" catchtouchmove="noop" bindtap="onCloseModal">
+    <view class="modal {{modal.centered ? 'modal-card' : ''}}" catchtap="noop">
       <view class="modal-header">
         <view class="modal-title">{{modal.title}}</view>
         <view class="modal-close" bindtap="onCloseModal">✕</view>
       </view>
-      <scroll-view class="modal-body" scroll-y>
-        <view class="form-group">
+      <view class="modal-body">
+        <view wx:if="{{modal.withName !== false}}" class="form-group">
           <view class="form-label">名字</view>
           <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
         </view>
@@ -380,12 +380,21 @@
             <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
           </view>
         </view>
-      </scroll-view>
+      </view>
       <view class="modal-footer">
         <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
       </view>
     </view>
   </view>
+
+  <!-- 心愿/奖励弹窗：统一走 wish-modal 公共组件（与 rewards 页共用，彻底消除重复） -->
+  <wish-modal
+    show="{{wishModal.show}}"
+    mode="{{wishModal.mode}}"
+    editId="{{wishModal.editId}}"
+    bind:close="onWishModalClose"
+    bind:saved="onWishModalSaved"
+  />
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
 

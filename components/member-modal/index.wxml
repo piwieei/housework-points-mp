@@ -7,7 +7,7 @@
       <view class="mm-close" hover-class="btn-pressed" bindtap="onClose">✕</view>
     </view>
 
-    <scroll-view class="mm-body" scroll-y>
+    <view class="mm-body">
 
       <!-- 大头像 + 📷 角标（点击选图） -->
       <view class="mm-avatar-wrap">
@@ -32,7 +32,7 @@
         />
       </view>
 
-    </scroll-view>
+    </view>
 
     <!-- 底部单按钮（居中） -->
     <view class="mm-footer">

@@ -260,8 +260,10 @@ page {
   padding: 16px 18px;
   width: 100%;
   box-sizing: border-box;
-  max-height: 75vh;      /* scroll-view 高度上限：内容少时=自然高，超时=75vh 内部滚动 */
-  overflow: hidden;
+  flex: 1;                /* 占满 modal-header + modal-footer 之间的剩余空间 */
+  min-height: 0;          /* 关键：flex item 必须设 min-height:0 才不会被内容撑开 */
+  overflow-y: auto;       /* CSS 滚动（普通 view，无需 scroll-view 组件显式高度） */
+  -webkit-overflow-scrolling: touch;
 }
 
 /* 弹窗底部固定操作区：flex 子元素，自然贴底，按钮紧凑居中只包文字 */
@@ -272,6 +274,18 @@ page {
   background: #FFFFFF;
   display: flex;
   justify-content: center;
+}
+
+/* footer 双按钮布局（次要链接 + 主要保存）—— 当前无使用（保留备用） */
+.modal-footer-link {
+  flex: 0 0 auto;          /* 自适应宽度，不挤压保存按钮 */
+  width: auto !important;  /* 覆盖 .btn 默认 width:100% */
+  padding: 12px 16px !important;
+  background: #FFFFFF;
+  color: #1A1A1A;
+  border: 2px dashed #1A1A1A;
+  border-radius: 12px;
+  font-size: 14px !important;
 }
 
 .modal-footer .btn {
@@ -291,6 +305,45 @@ page {
 .modal-confirm .modal-body { max-height: none; padding-bottom: 16px; }
 .confirm-text { font-size: 14px; text-align: center; margin-bottom: 16px; line-height: 1.5; }
 .confirm-actions { display: flex; gap: 8px; }
+
+/* 居中弹窗（用于简单确认/单字段弹窗，如每日基础零花钱） */
+/* 视觉对齐 member-modal：3px 黑边 + 24rpx 圆角 + 8rpx 黑色硬投影 */
+.modal-overlay.modal-center {
+  align-items: center;        /* 覆盖默认的 flex-end，垂直居中 */
+}
+.modal.modal-card {
+  max-height: 80vh;
+  border-radius: 24rpx;        /* 全圆角（区别于底部抽屉），对齐 mm-modal */
+  border: 3px solid #1A1A1A;
+  border-bottom: 3px solid #1A1A1A;
+  box-shadow: 8rpx 8rpx 0 #1A1A1A;   /* 黑色硬投影，对齐 mm-modal */
+  max-width: 620rpx;          /* 对齐 mm-modal 宽度 */
+  width: auto;
+  min-width: 70%;
+  overflow: hidden;           /* 关键：让 header/body/footer 的白色背景被圆角裁切，否则底部圆角失效 */
+}
+/* 居中弹窗的 header/body/footer padding 也对齐 mm-modal（24rpx/28rpx）*/
+.modal.modal-card .modal-header {
+  padding: 24rpx 28rpx;
+  border-bottom: 3px solid #1A1A1A;
+}
+.modal.modal-card .modal-body {
+  padding: 24rpx 28rpx;
+}
+.modal.modal-card .modal-footer {
+  padding: 16rpx 28rpx 24rpx;
+  border-top: 3px solid #1A1A1A;   /* footer 顶部黑边（成员弹窗风格）*/
+  justify-content: center;         /* 单按钮居中 */
+}
+.modal.modal-card .modal-title {
+  font-size: 17px;
+  font-weight: 800;
+}
+.modal.modal-card .modal-close {
+  width: 30px;
+  height: 30px;
+  font-size: 14px;
+}
 
 /* ==================== 成员横向选择栏 ==================== */
 .member-bar-scroll {
