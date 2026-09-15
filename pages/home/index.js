@@ -1,25 +1,47 @@
 const Store = require('../../utils/store.js');
 
-const TASK_EMOJIS = ['🧹', '🍽️', '🚿', '👕', '🍳', '🛏️', '🗑️', '🪟', '🌿', '🐶', '📦', '🧽', '🪣', '🧺', '🔧', '🚗', '📚', '🧑‍🍳', '💧', '🪞'];
-const PENALTY_EMOJIS = ['🤐', '🚽', '✏️', '😤', '🧸', '⏰', '🙀', '📢', '😡', '👊', '💢', '📱', '🖥️', '🎮', '🍬', '💤'];
 const CONFETTI_EMOJIS = ['🎉', '🎊', '⭐', '✨', '💛', '🧡', '🎈', '🌟'];
-const MASCOTS = ['🦊', '🐰', '🐻', '🐱', '🐶', '🐼', '🐯', '🐸'];
 
 function pad(n) {
   return String(n).padStart(2, '0');
 }
 
 Page({
+  // 分享：转发家庭群 / 朋友圈（文案带真实家庭数据，提升被点开的概率）
+  onShareAppMessage() {
+    const week = Store.getWeekStats(0);
+    const memberCount = Store.getMembers().length;
+    let title = '我家在用的零花钱小程序，孩子打卡赚零花钱💰';
+    if (week.totalTasks > 0) {
+      title = `我家娃这周做了 ${week.totalTasks} 件家务，赚了 ¥${Store.fmt(week.totalEarned)} 💰`;
+    } else if (memberCount > 0) {
+      title = `用这个小程序给 ${memberCount} 个娃记家务零花钱，超省心 💰`;
+    }
+    return {
+      title,
+      path: '/pages/home/index?from=share',
+    };
+  },
+  onShareTimeline() {
+    const week = Store.getWeekStats(0);
+    return {
+      title: week.totalTasks > 0
+        ? `家务打卡小达人｜本周家庭打卡 ${week.totalTasks} 次`
+        : '家务打卡小达人｜孩子打卡赚零花钱',
+    };
+  },
+
   data: {
     members: [],
     selectedMemberId: '',
+    // 作者回复触达横幅
+    feedbackNoticeShow: false,
     // 问候
     greetingPrefix: '早上好，',
     greetingName: '宝宝',
-    greetingSuffix: ' 🖐️',
+    greetingSuffix: '',
     greetingSub: '选择成员开始赚零花钱吧 ✨',
     greetingDate: '',
-    mascot: '🐰',
     // 打卡条
     streakShow: false,
     streakClass: '',
@@ -41,9 +63,6 @@ Page({
     wishes: [],
     wishTotal: 0,
     wishMore: false,
-    // 快速任务
-    quickName: '',
-    quickAmount: '1',
     // 基础零花钱
     basicBadge: '0/0',
     basicTasks: [],
@@ -57,6 +76,9 @@ Page({
     earnCollapsed: false,
     // 今日动态（默认展开）
     feedCollapsed: false,
+    // 家长模式：敏感操作守卫弹窗
+    pwdModalShow: false,
+    pwdModalTitle: '家长验证',
     // 赚与罚
     earnTasks: [],
     penaltyTasks: [],
@@ -103,6 +125,40 @@ Page({
       this.setData({ selectedMemberId: sel });
     }
     this.renderAll();
+    this.syncFeedbackNotice();
+  },
+
+  // ==================== 作者回复触达 ====================
+
+  // 先按本地未读状态渲染横幅；超过节流间隔才去云端复查
+  syncFeedbackNotice() {
+    this.setData({ feedbackNoticeShow: Store.getFeedbackNotice() > 0 });
+    const FEEDBACK_CHECK_INTERVAL = 30 * 60 * 1000; // 30 分钟
+    if (!wx.cloud) return;
+    // 从没提交过反馈就不必查询
+    if (Store.getFeedbacks().length === 0) return;
+    if (Date.now() - Store.getFeedbackCheckAt() < FEEDBACK_CHECK_INTERVAL) return;
+    Store.setFeedbackCheckAt(Date.now());
+
+    wx.cloud.callFunction({ name: 'getMyFeedbacks' }).then(res => {
+      const r = (res && res.result) || {};
+      if (!r.ok) return;
+      const seen = Store.getSeenFeedbackKeys();
+      const unread = (r.list || []).filter(f => {
+        if (!f || !f.reply || !String(f.reply).trim()) return false;
+        return seen.indexOf(Store.feedbackReplyKey(f)) === -1;
+      }).length;
+      Store.setFeedbackNotice(unread);
+      this.setData({ feedbackNoticeShow: unread > 0 });
+    }).catch(() => {
+      // 云服务不可用时静默忽略，不打扰用户
+    });
+  },
+
+  onTapFeedbackNotice() {
+    this.setData({ feedbackNoticeShow: false });
+    Store.setFeedbackNotice(0);
+    wx.navigateTo({ url: '/pages/profile-detail/index?type=feedback&openFeedback=1' });
   },
 
   // ==================== 渲染 ====================
@@ -126,7 +182,7 @@ Page({
       avatarFile: m.avatarFile || '',
       name: m.name,
       color: m.color,
-      balance: Store.getMemberBalance(m.id).toFixed(1),
+      balance: Store.fmt(Store.getMemberBalance(m.id)),
       active: m.id === this.data.selectedMemberId,
     }));
     this.setData({ members: list });
@@ -144,14 +200,12 @@ Page({
     const now = new Date();
     const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
     const date = `📅 ${pad(now.getMonth() + 1)}/${pad(now.getDate())} ${weekDays[now.getDay()]}`;
-    const mascot = MASCOTS[Math.floor(Math.random() * MASCOTS.length)];
     this.setData({
       greetingPrefix: `${g}，`,
       greetingName: name,
-      greetingSuffix: ' 🖐️',
+      greetingSuffix: '',
       greetingSub: sub,
       greetingDate: date,
-      mascot,
     });
   },
 
@@ -214,12 +268,12 @@ Page({
     const weekEarned = memberWeek ? memberWeek.earned : 0;
     const weekPenalty = memberWeek ? memberWeek.penalty : 0;
     this.setData({
-      balance: balance.toFixed(1),
+      balance: Store.fmt(balance),
       balanceClass: balance >= 0 ? 'earn' : 'penalty',
-      totalEarned: Store.getMemberEarned(memberId).toFixed(1),
-      totalPenalty: Store.getMemberPenalties(memberId).toFixed(1),
-      weekEarned: weekEarned.toFixed(1),
-      weekPenaltyText: weekPenalty > 0 ? `罚款 -¥${weekPenalty.toFixed(1)}` : '暂无罚款 🎉',
+      totalEarned: Store.fmt(Store.getMemberEarned(memberId)),
+      totalPenalty: Store.fmt(Store.getMemberPenalties(memberId)),
+      weekEarned: Store.fmt(weekEarned),
+      weekPenaltyText: weekPenalty > 0 ? `罚款 -¥${Store.fmt(weekPenalty)}` : '暂无罚款 🎉',
     });
   },
 
@@ -276,15 +330,14 @@ Page({
       allDone = progress.allDone;
     }
 
-    // 每项独立金额 + 总金额
+    // 必做任务 = 纯清单（不标金额）；领取金额 = 统一每日基础零花钱
     const tasks = basicTasks.map(t => ({
       id: t.id,
       icon: t.icon,
       name: t.name,
-      amount: (t.amount || 0).toFixed(1),
       done: memberId ? Store.isBasicTaskCompletedThisWeek(t.id, memberId) : false,
     }));
-    const totalAmount = basicTasks.reduce((s, t) => s + (t.amount || 0), 0);
+    const totalAmount = Store.getDailyBaseAmount();
 
     const alreadyClaimed = memberId && Store.getRecords().some(r =>
       r.memberId === memberId && r.recordType === 'basic' && r.date === Store._todayStr()
@@ -317,7 +370,7 @@ Page({
       claimBtnState,
       basicDone: completedCount,
       basicTotal: basicTasks.length,
-      basicCollapsed: !!alreadyClaimed,
+      // 领取状态不再强制覆盖折叠（折叠状态由用户手动控制；领取瞬间的折叠在领取流程里一次性处理）
     });
   },
 
@@ -327,13 +380,14 @@ Page({
       id: t.id,
       icon: t.icon,
       name: t.name,
-      amount: Math.abs(t.amount).toFixed(0),
+      // 金额显示与其他位置一致：整数不带小数、小数保留（避免 0.5 显示成 1）
+      amount: Store.fmt(Math.abs(t.amount)),
     }));
     const penalty = allTasks.filter(t => t.type === 'penalty').map(t => ({
       id: t.id,
       icon: t.icon,
       name: t.name,
-      amount: Math.abs(t.amount).toFixed(0),
+      amount: Store.fmt(Math.abs(t.amount)),
     }));
     this.setData({ earnTasks: earn, penaltyTasks: penalty });
   },
@@ -359,6 +413,8 @@ Page({
         time: time + (r.note ? ` · ${r.note}` : ''),
         amountText: `${isEarn ? '+' : '-'}¥${Math.abs(r.amount).toFixed(1)}`,
         amount: r.amount,
+        // 仅扣款记录提供撤销（赚钱记录误触无损失，减少视觉噪音）
+        undoable: r.amount < 0,
       };
     });
     this.setData({ todayFeed: feed });
@@ -421,6 +477,12 @@ Page({
 
   claimBasicAllowanceFlow() {
     const memberId = this.data.selectedMemberId;
+    // 无成员时按钮虽显示「请先选择成员」但仍可点，须在此拦下，
+    // 否则会落到 Store.claimBasicAllowance 的「必做任务未完成」分支，提示错位
+    if (!memberId) {
+      this.showToast('请先选择成员');
+      return;
+    }
     const result = Store.claimBasicAllowance(memberId);
     if (result.error) {
       this.showToast(result.error);
@@ -430,6 +492,8 @@ Page({
     this.showClaimToast(amount);
     this.showToast(`¥${amount.toFixed(1)} 今日基础零花钱已到账！`);
     this.showConfetti();
+    // 领取成功：基础零花钱区折叠为一行（只此一次，不覆盖后续手动展开）
+    this.setData({ basicCollapsed: true });
     this.renderAll();
     this.checkAndNotify(memberId);
   },
@@ -452,14 +516,23 @@ Page({
       this.showToast('请先选择成员');
       return;
     }
-    const record = Store.addRecord({ memberId, taskId });
-    const isPenalty = record.amount < 0;
-    const amountText = isPenalty ? `-¥${Math.abs(record.amount).toFixed(1)}` : `+¥${record.amount.toFixed(1)}`;
-    // 获得感反馈：赚钱 = 金币气泡 + 轻震动 + 余额闪动；扣款 = 红色气泡（克制）
+    const task = Store.getTask(taskId);
+    if (!task) return;
+    const isPenalty = task.type === 'penalty' || task.amount < 0;
     // 坐标必须用视口坐标（clientX/clientY）—— fixed 定位；detail.x/y 是文档坐标，滚动后会跑到屏幕外
     const t = ev && ev.changedTouches && ev.changedTouches[0];
     const x = t ? t.clientX : 150;
     const y = t ? t.clientY : 150;
+    // 扣款任务一键打卡（不做二次确认，误触可走今日动态「撤销」），赚钱任务同路径
+    this.doCheckin(taskId, x, y, isPenalty);
+  },
+
+  doCheckin(taskId, x, y, isPenalty) {
+    const memberId = this.data.selectedMemberId;
+    if (!memberId) return;
+    const record = Store.addRecord({ memberId, taskId });
+    const amountText = isPenalty ? `-¥${Math.abs(record.amount).toFixed(1)}` : `+¥${record.amount.toFixed(1)}`;
+    // 获得感反馈：赚钱 = 金币气泡 + 轻震动 + 余额闪动；扣款 = 红色气泡（克制）
     if (isPenalty) {
       this.showCoinBubble(amountText, x, y, true);
     } else {
@@ -472,44 +545,24 @@ Page({
     this.checkAndNotify(memberId);
   },
 
-  onQuickName(e) {
-    this.setData({ quickName: e.detail.value });
-  },
-
-  onQuickAmount(e) {
-    this.setData({ quickAmount: e.detail.value });
-  },
-
-  onQuickEarn() {
-    this.quickAddTask('earn');
-  },
-
-  onQuickPenalty() {
-    this.quickAddTask('penalty');
-  },
-
-  quickAddTask(type) {
-    const name = this.data.quickName.trim();
-    if (!name) {
-      this.showToast('请输入任务名称');
-      return;
-    }
-    const amount = parseFloat(this.data.quickAmount);
-    if (isNaN(amount) || amount <= 0) {
-      this.showToast('请输入有效金额');
-      return;
-    }
-    const finalAmount = type === 'penalty' ? -Math.abs(amount) : Math.abs(amount);
-    const icons = type === 'penalty' ? PENALTY_EMOJIS : TASK_EMOJIS;
-    Store.addTask({
-      name,
-      icon: icons[Math.floor(Math.random() * icons.length)],
-      amount: finalAmount,
-      type,
+  // 撤销扣款记录：余额实时回退（收入-支出公式），删记录即回涨
+  onUndoRecord(e) {
+    const { id, amount } = e.currentTarget.dataset;
+    wx.showModal({
+      title: '撤销扣款',
+      content: `撤销这条扣款？余额将退回 ¥${Math.abs(parseFloat(amount)).toFixed(1)}。`,
+      confirmText: '撤销',
+      confirmColor: '#DC2626',
+      cancelText: '保留',
+      success: (res) => {
+        if (!res.confirm) return;
+        this.guardSensitive(() => {
+          Store.deleteRecord(id);
+          this.showToast('已撤销，余额已退回');
+          this.renderAll();
+        });
+      },
     });
-    this.showToast(`"${name}" 已添加`);
-    this.setData({ quickName: '', quickAmount: '1' });
-    this.renderHomeTasks();
   },
 
   onAchieveWish(e) {
@@ -521,7 +574,22 @@ Page({
     const wishId = e.currentTarget.dataset.wishId;
     const wish = Store.getWish(wishId);
     if (!wish) return;
-    const result = Store.achieveWish({ memberId, wishId });
+    // 心愿达成扣整个心愿金额：二次确认防误触（绿色确认钮，正面语义）
+    wx.showModal({
+      title: '确认达成心愿',
+      content: `达成「${wish.name}」将扣除 ¥${Number(wish.targetAmount).toFixed(1)}，确定吗？`,
+      confirmText: '确认达成',
+      confirmColor: '#16A34A',
+      cancelText: '再想想',
+      success: (res) => {
+        if (res.confirm) this.doAchieveWish(wish);
+      },
+    });
+  },
+
+  doAchieveWish(wish) {
+    const memberId = this.data.selectedMemberId;
+    const result = Store.achieveWish({ memberId, wishId: wish.id });
     if (result.error) {
       this.showToast(result.error);
       return;
@@ -662,7 +730,7 @@ Page({
       const ach = newly[newly.length - 1];
       const show = () => {
         this.setData({
-          achToast: { show: true, icon: ach.icon, name: ach.name, desc: ach.desc, color: ach.color },
+          achToast: { show: true, icon: ach.icon, name: ach.name, desc: ach.desc, reward: ach.reward || 0, color: ach.color },
         });
         if (this._achTimer) clearTimeout(this._achTimer);
         this._achTimer = setTimeout(() => this.setData({ 'achToast.show': false }), 3500);
@@ -673,6 +741,32 @@ Page({
         show();
       }
     }
+  },
+
+  // ==================== 家长模式守卫 ====================
+  // 已开启家长模式时，敏感操作先弹密码验证；未开启直接放行
+
+  guardSensitive(cb) {
+    if (!Store.hasParentPassword()) {
+      cb();
+      return;
+    }
+    this._pendingAction = cb;
+    this.setData({ pwdModalShow: true, pwdModalTitle: '家长验证' });
+  },
+
+  onPwdSuccess() {
+    this.setData({ pwdModalShow: false });
+    if (this._pendingAction) {
+      const fn = this._pendingAction;
+      this._pendingAction = null;
+      fn();
+    }
+  },
+
+  onPwdCancel() {
+    this.setData({ pwdModalShow: false });
+    this._pendingAction = null;
   },
 
   noop() {},

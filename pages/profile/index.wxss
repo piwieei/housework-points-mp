@@ -351,6 +351,22 @@ button.pf-edit-btn::after {
   padding: 16px 0 8px;
 }
 
+.pf-footer-link {
+  padding: 4px 6px;
+  border-radius: 6px;
+  text-decoration: underline;
+  text-decoration-color: rgba(26, 26, 26, 0.4);
+}
+
+.pf-footer-link-pressed {
+  opacity: 0.4;
+}
+
+.pf-footer-sep {
+  margin: 0 4px;
+  opacity: 0.5;
+}
+
 /* 手风琴内子分组（心愿/奖品） */
 .pf-sub-group { margin-bottom: 14px; }
 .pf-sub-group:last-child { margin-bottom: 0; }

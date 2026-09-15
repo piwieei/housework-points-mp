@@ -5,8 +5,9 @@
   <block wx:if="{{step === 1}}">
     <view class="ob-card welcome">
       <view class="welcome-emoji">💰</view>
-      <view class="welcome-title">家庭赚¥指南</view>
+      <view class="welcome-title">家务打卡小达人</view>
       <view class="welcome-sub">孩子做家务赚零花钱<br />攒下心愿，兑换奖励！</view>
+      <view wx:if="{{fromShare}}" class="welcome-share-tip">👋 朋友推荐你来的<br />先创建家庭成员，1 分钟就能开始</view>
       <view class="btn btn-primary ob-btn" hover-class="btn-pressed" bindtap="onStep1Next">开始设置</view>
     </view>
   </block>
@@ -60,15 +61,11 @@
       </view>
     </view>
 
-    <!-- 基础零花钱设置 -->
+    <!-- 基础零花钱说明（统一金额：完成全部必做任务后领取，可在设置中调整金额与必做清单） -->
     <view class="ob-card" style="margin-top:12px">
-      <view class="form-group" style="margin-bottom:0">
-        <view class="form-label">每日基础零花钱（元）</view>
-        <view class="amount-input-row">
-          <text class="amount-prefix">¥</text>
-          <input class="form-input amount-input" type="digit" value="{{baseAmount}}" bindinput="onBaseAmount" />
-          <text class="amount-hint">完成任务后领取</text>
-        </view>
+      <view class="ob-hint" style="padding:10px 0; margin:0">
+        💵 完成全部必做任务后，每天统一领取基础零花钱（默认 ¥3/天）。
+        必做清单与金额可在「我的 → 基础零花钱设置」随时调整。
       </view>
     </view>
 

@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "家庭赚¥指南",
+  "navigationBarTitleText": "家务打卡小达人",
   "usingComponents": {
     "member-bar": "/components/member-bar/index",
     "checkin-calendar": "/components/checkin-calendar/index",

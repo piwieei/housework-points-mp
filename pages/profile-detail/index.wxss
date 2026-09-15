@@ -288,6 +288,92 @@ button.fb-btn-ghost::after {
   color: #6B7280;
   margin-top: 6px;
 }
+
+/* 我的反馈弹窗：来源/降级提示小字 */
+.fb-source-hint {
+  font-size: 12px;
+  color: #B45309;
+  background: #FEF3C7;
+  border: 1.5px dashed #D97706;
+  border-radius: 8px;
+  padding: 6px 10px;
+  margin-bottom: 10px;
+  line-height: 1.5;
+}
+
+/* 已收录状态（作者未回复时） */
+.fb-item-status {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  color: #6B7280;
+  background: #E5E7EB;
+  border-radius: 999px;
+  padding: 2px 10px;
+  margin-top: 8px;
+}
+
+/* 作者回复气泡（黄底黑边，与用户灰卡区分） */
+.fb-item-reply {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1.5px dashed #D1D5DB;
+}
+
+.fb-item-reply-bubble {
+  font-size: 13px;
+  font-weight: 600;
+  color: #1A1A1A;
+  background: #FEF3C7;
+  border: 2px solid #1A1A1A;
+  border-radius: 8px;
+  padding: 8px 10px;
+  line-height: 1.5;
+  word-break: break-all;
+}
+
+.fb-item-reply-date {
+  font-size: 11px;
+  color: #B45309;
+  margin-top: 4px;
+}
+
+/* ==================== 系统维护（危险操作区） ==================== */
+
+.mt-title {
+  font-size: 16px;
+  font-weight: 900;
+  color: #1A1A1A;
+}
+
+.mt-desc {
+  font-size: 13px;
+  font-weight: 600;
+  color: #6B7280;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+
+.mt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 12px 0;
+  margin-top: 14px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+/* 危险按钮：白底 + 红色实线 + 红字 */
+.mt-btn-danger {
+  background: #FFFFFF;
+  color: #DC2626;
+  border: 2px solid #DC2626;
+}
+
 /* ==================== 成员管理（当前用户卡 + 列表） ==================== */
 
 /* 当前用户特殊卡 */
@@ -440,6 +526,122 @@ button.fb-btn-ghost::after {
 }
 
 /* ==================== 任务管理（搜索 + 两栏 + 打卡） ==================== */
+
+/* 底部固定操作区：模板库 + 新增自定义（任务管理页专有） */
+.pd-task-actions {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: flex;
+  gap: 10px;
+}
+
+.pd-action-btn {
+  padding: 14px 0;
+  text-align: center;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  font-size: 16px;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.pd-action-btn.ghost {
+  flex: 0 0 40%;
+  background: #FFFFFF;
+}
+
+.pd-action-btn.main {
+  flex: 1;
+  background: #FFC93C;
+}
+
+/* ==================== 任务模板库弹窗 ==================== */
+
+.tpl-hint {
+  font-size: 12px;
+  color: #6B7280;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.tpl-group-title {
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A1A1A;
+  margin: 12px 0 6px;
+}
+
+.tpl-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  margin-bottom: 6px;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 10px;
+}
+
+.tpl-item.checked {
+  background: #FFF7DB;
+  box-shadow: 2px 2px 0 #1A1A1A;
+}
+
+.tpl-item.disabled {
+  opacity: 0.45;
+  background: #F3F4F6;
+}
+
+.tpl-check {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  color: #1A1A1A;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 6px;
+}
+
+.tpl-item.checked .tpl-check,
+.tpl-item.disabled .tpl-check {
+  background: #FFC93C;
+}
+
+.tpl-icon { font-size: 18px; flex-shrink: 0; }
+
+.tpl-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tpl-amount {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.tpl-amount.earn { color: #16A34A; }
+.tpl-amount.penalty { color: #DC2626; }
+
+/* 弹窗按钮禁用态 */
+.btn-disabled {
+  opacity: 0.45;
+}
 
 .pd-search {
   display: flex;
@@ -604,22 +806,6 @@ button.fb-btn-ghost::after {
 .pd-task-amount.earn { color: #16A34A; }
 .pd-task-amount.penalty { color: #DC2626; }
 
-.pd-checkin-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  background: #DCFCE7;
-  border: 2px solid #1A1A1A;
-  box-shadow: 2px 2px 0 #1A1A1A;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: 900;
-  color: #16A34A;
-  flex-shrink: 0;
-}
-
 /* 无左栏时滚动列表占满整宽（基础任务） */
 .pd-list-full {
   width: 100%;
@@ -660,4 +846,21 @@ button.fb-btn-ghost::after {
   bottom: calc(12px + env(safe-area-inset-bottom));
   z-index: 10;
   margin-top: 0;
+}
+
+/* 本页是二级页（无 TabBar），弹窗底部按钮无需为 TabBar 预留 50px ——
+   否则会白白吃掉约 50px 可视高度，长列表（模板库 64 条）滚动手感变差。
+   仅覆盖底部 padding，居中卡片（.modal-card）有自己的更高优先级规则，不受影响。 */
+.modal-footer {
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
+}
+
+/* 本页 footer 少了 50px TabBar 留位，滚动区上限可相应放宽。
+   实测：header 66px + 本页 footer ≈99px = 165px，这里预留 220px（含字体放大余量）。
+   ⚠️ 预留值必须【大于】header + footer 实际之和，否则总和超过 88vh，
+      会被 .modal 的 overflow:hidden 从底部裁掉 —— 底部按钮就被切一半。
+   ⚠️ scroll-view 必须有「确定高度」才会出现滚动区，别删这行。
+   ⚠️ 长列表弹窗（模板库）走 .modal-tall，不靠这个值（那条规则优先级更高）。 */
+.modal-body {
+  max-height: calc(88vh - 220px);
 }

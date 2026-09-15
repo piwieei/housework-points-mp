@@ -1,0 +1,88 @@
+<!-- 家长周报：周切换 + 家庭总览 + 成员卡片 + 热门任务（白卡黑边硬阴影） -->
+<view class="page-content">
+
+  <!-- 周切换条 -->
+  <view class="week-nav">
+    <view class="wn-btn" hover-class="wn-pressed" bindtap="onPrevWeek">‹</view>
+    <view class="wn-label {{offset === 0 ? 'wn-label-cur' : 'wn-label-past'}}">{{week.label}}{{offset === 0 ? ' · 本周' : ''}}</view>
+    <view class="wn-btn {{canNext ? '' : 'wn-disabled'}}" hover-class="{{canNext ? 'wn-pressed' : ''}}" bindtap="onNextWeek">›</view>
+  </view>
+
+  <block wx:if="{{week}}">
+
+    <!-- 家庭总览 -->
+    <view class="rw-card">
+      <view class="rw-card-title">📊 家庭总览</view>
+      <view class="ov-grid">
+        <view class="ov-item">
+          <view class="ov-num">{{week.totals.tasks}}</view>
+          <view class="ov-label">打卡次数</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num green">¥{{week.totals.earnedText}}</view>
+          <view class="ov-label">赚取</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num red">¥{{week.totals.spentText}}</view>
+          <view class="ov-label">兑换/心愿支出</view>
+        </view>
+        <view class="ov-item">
+          <view class="ov-num red">¥{{week.totals.penaltyText}}</view>
+          <view class="ov-label">罚扣</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 空态 -->
+    <view wx:if="{{!week.hasRecords}}" class="rw-card rw-empty">
+      <view class="rw-empty-icon">😴</view>
+      <view class="rw-empty-text">这一周还没有打卡记录</view>
+    </view>
+
+    <!-- 成员卡片 -->
+    <view wx:for="{{week.members}}" wx:key="id" class="rw-card member-card">
+      <view class="mc-head">
+        <member-avatar src="{{item.avatarFile}}" emoji="{{item.avatar}}" color="{{item.color}}" size="44px" fontSize="22px" />
+        <view class="mc-name-wrap">
+          <view class="mc-name">{{item.name}}</view>
+          <view class="mc-checkin">✅ 打卡 {{item.checkinDays}} 天 · {{item.checkinCount}} 次</view>
+        </view>
+        <view wx:if="{{item.streak > 0}}" class="mc-streak">🔥{{item.streak}}</view>
+      </view>
+      <view class="mc-delta {{item.deltaClass}}">{{item.deltaText}}</view>
+      <view class="mc-stats">
+        <view class="mc-stat">
+          <view class="mc-stat-label">本周赚取</view>
+          <view class="mc-stat-val green">+¥{{item.earnedText}}</view>
+        </view>
+        <view class="mc-stat">
+          <view class="mc-stat-label">本周罚扣</view>
+          <view class="mc-stat-val red">-¥{{item.penaltyText}}</view>
+        </view>
+        <view class="mc-stat">
+          <view class="mc-stat-label">本周支出</view>
+          <view class="mc-stat-val red">-¥{{item.spentText}}</view>
+        </view>
+        <view class="mc-stat">
+          <view class="mc-stat-label">当前余额</view>
+          <view class="mc-stat-val">¥{{item.balanceText}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 本周热门任务 -->
+    <view wx:if="{{week.hotTasks.length > 0}}" class="rw-card">
+      <view class="rw-card-title">🔥 本周热门任务</view>
+      <view wx:for="{{week.hotTasks}}" wx:key="name" class="hot-row">
+        <text class="hot-icon">{{item.icon}}</text>
+        <text class="hot-name">{{item.name}}</text>
+        <text class="hot-count">{{item.count}} 次</text>
+        <text class="hot-amount">¥{{item.amountText}}</text>
+      </view>
+    </view>
+
+    <!-- 分享本周战报 -->
+    <button class="wk-share-btn" open-type="share" hover-class="btn-pressed">📣 分享本周战报</button>
+
+  </block>
+</view>

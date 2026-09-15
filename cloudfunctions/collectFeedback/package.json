@@ -1,0 +1,9 @@
+{
+  "name": "collectFeedback",
+  "version": "1.0.0",
+  "description": "用户反馈收集：写入云数据库 feedbacks 集合",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

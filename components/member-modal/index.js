@@ -1,4 +1,5 @@
 const Store = require('../../utils/store.js');
+const Privacy = require('../../utils/privacy.js');
 
 Component({
   properties: {
@@ -53,7 +54,11 @@ Component({
           if (!tempPath) return;
           this.setData({ avatarFile: tempPath });
         },
-        fail: () => {},
+        // 「相册」是隐私接口：未声明时 chooseMedia 会静默失败，必须显性提示
+        fail: (err) => {
+          console.error('chooseMedia 失败', err);
+          Privacy.alertIfNeeded(err, 'chooseMedia', '从相册选择头像');
+        },
       });
     },
 

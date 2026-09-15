@@ -1,6 +1,28 @@
 const Store = require('../../utils/store.js');
 
 Page({
+  // 分享：转发家庭群 / 朋友圈
+  onShareAppMessage() {
+    const week = Store.getWeekStats(0);
+    const top = week.memberStats.slice().sort((a, b) => b.earned - a.earned)[0];
+    const title = (top && top.earned > 0)
+      ? `🏆 我家零花钱排行：${top.name} 这周赚了 ¥${Store.fmt(top.earned)}`
+      : '家庭排行榜：这周谁赚的零花钱最多？';
+    return {
+      title,
+      path: '/pages/home/index?from=share',
+    };
+  },
+  onShareTimeline() {
+    const week = Store.getWeekStats(0);
+    const top = week.memberStats.slice().sort((a, b) => b.earned - a.earned)[0];
+    return {
+      title: (top && top.earned > 0)
+        ? `家务打卡小达人｜${top.name} 这周赚了 ¥${Store.fmt(top.earned)}`
+        : '家务打卡小达人｜本周零花钱排行榜',
+    };
+  },
+
   data: {
     subTab: 'ranking',
     period: 'week',
@@ -35,7 +57,7 @@ Page({
         avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
-        balance: Store.getMemberBalance(m.id).toFixed(1),
+        balance: Store.fmt(Store.getMemberBalance(m.id)),
       })),
       selectedMemberId: sel,
     });
@@ -93,7 +115,7 @@ Page({
     weekStats.memberStats.forEach(ms => { weekById[ms.id] = ms; });
     const rankList = lb.map((m, i) => {
       const w = weekById[m.id] || {};
-      const weekEarned = ((w.earned || 0) - (w.spent || 0)).toFixed(0);
+      const weekEarned = Store.fmt((w.earned || 0) - (w.spent || 0));
       return {
         id: m.id,
         rank: i + 1,
@@ -103,7 +125,7 @@ Page({
         color: m.color,
         name: m.name,
         weekEarned,
-        balance: m.balance.toFixed(0),
+        balance: Store.fmt(m.balance),
       };
     });
     this.setData({ rankList });
@@ -122,9 +144,11 @@ Page({
       avatarFile: m.avatarFile || '',
       color: m.color,
       name: m.name,
-      earned: m.earned,
-      penalty: m.penalty,
-      balance: m.balance,
+      // 金额在 JS 侧格式化为字符串（WXML 不支持方法调用如 toFixed）
+      earned: Store.fmt(m.earned),
+      penalty: Store.fmt(m.penalty),
+      balance: Store.fmt(m.balance),
+      hasPenalty: m.penalty > 0,
     }));
     const taskStats = stats.taskStats.slice(0, 8).map(t => ({
       id: t.id,
@@ -132,14 +156,14 @@ Page({
       name: t.name,
       count: t.count,
       totalAmount: t.totalAmount,
-      absAmount: Math.abs(t.totalAmount).toFixed(1),
+      absAmount: Store.fmt(Math.abs(t.totalAmount)),
     }));
 
     this.setData({
       income: {
-        totalEarned: stats.totalEarned.toFixed(1),
-        totalSpent: stats.totalSpent.toFixed(1),
-        netIncome: stats.netIncome.toFixed(1),
+        totalEarned: Store.fmt(stats.totalEarned),
+        totalSpent: Store.fmt(stats.totalSpent),
+        netIncome: Store.fmt(stats.netIncome),
         memberStats,
         taskStats,
       },

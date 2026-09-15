@@ -4,6 +4,13 @@
   <!-- 成员横向选择栏 -->
   <member-bar members="{{members}}" selected="{{selectedMemberId}}" bind:select="onSelectMember" bind:add="onOpenMemberModal" />
 
+  <!-- 作者回复提醒（有未读回复时出现，点开后消失） -->
+  <view wx:if="{{feedbackNoticeShow}}" class="fb-notice" hover-class="fb-notice-pressed" bindtap="onTapFeedbackNotice">
+    <text class="fb-notice-icon">💬</text>
+    <text class="fb-notice-text">作者回复了你的反馈，去看看吧</text>
+    <text class="fb-notice-arrow">›</text>
+  </view>
+
   <!-- 问候语 -->
   <view class="greeting-section">
     <view class="greeting-left">
@@ -13,8 +20,8 @@
       <view class="greeting-subtitle">{{greetingSub}}</view>
     </view>
     <view class="greeting-right">
+      <button class="share-btn" open-type="share">📣 分享给家人</button>
       <view class="greeting-date">{{greetingDate}}</view>
-      <view class="mascot">{{mascot}}</view>
     </view>
   </view>
 
@@ -93,10 +100,9 @@
       </view>
       <view class="basic-task-emoji-box">{{item.icon}}</view>
       <view class="basic-task-name">{{item.name}}</view>
-      <view class="basic-task-amount">+¥{{item.amount}}</view>
     </view>
     <view wx:if="{{basicTasks.length === 0}}" class="empty-state" style="margin: 6px 0 0">
-      <view class="empty-state-text">暂无基础任务，去「我的」添加吧</view>
+      <view class="empty-state-text">暂无必做任务，去「我的」添加吧</view>
     </view>
     <!-- 底部领取按钮（三态：未完成/可领/已领） -->
     <view
@@ -143,13 +149,15 @@
   </view>
   <view class="today-feed {{feedCollapsed ? 'collapsed' : ''}}">
     <view wx:if="{{todayFeed.length === 0}}" class="empty-state">
-      <view class="empty-state-text">今天还没记录\n点击任务卡片快速打卡！</view>
+      <view class="empty-state-text">今天还没记录</view>
+      <view class="empty-state-sub">点击任务卡片快速打卡！</view>
     </view>
     <view class="feed-grid" wx:else>
       <view class="feed-row" wx:for="{{todayFeed}}" wx:key="id">
         <view class="feed-check">✓</view>
         <view class="feed-name">{{item.name}}</view>
         <view class="feed-amount {{item.amount >= 0 ? 'earn' : 'penalty'}}">{{item.amountText}}</view>
+        <view wx:if="{{item.undoable}}" class="feed-undo" catchtap="onUndoRecord" data-id="{{item.id}}" data-amount="{{item.amount}}">撤销</view>
       </view>
     </view>
   </view>
@@ -181,6 +189,7 @@
       <view class="ach-toast-title">🏅 成就解锁！</view>
       <view class="ach-toast-name" style="color: {{achToast.color}}">{{achToast.name}}</view>
       <view class="ach-toast-desc">{{achToast.desc}}</view>
+      <view wx:if="{{achToast.reward}}" class="ach-toast-reward">💰 奖励 ¥{{achToast.reward}} 已到账</view>
       <view class="btn btn-primary ach-toast-btn" hover-class="btn-pressed" bindtap="onCloseAchToast">知道啦 ✨</view>
     </view>
   </view>
@@ -196,6 +205,9 @@
 
   <!-- 添加成员弹窗（统一走 member-modal 组件，支持头像上传） -->
   <member-modal show="{{memberModalShow}}" editId="{{memberModalEditId}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
+
+  <!-- 家长模式：敏感操作密码验证 -->
+  <password-modal show="{{pwdModalShow}}" title="{{pwdModalTitle}}" bind:success="onPwdSuccess" bind:close="onPwdCancel" />
 
   <!-- 通用 Toast -->
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>

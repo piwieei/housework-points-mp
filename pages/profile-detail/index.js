@@ -1,4 +1,5 @@
 const Store = require('../../utils/store.js');
+const { TASK_TEMPLATES, EARN_CATEGORIES, PENALTY_CATEGORY } = require('../../utils/task-templates.js');
 
 const TASK_EMOJIS = ['🧹', '🍽️', '🚿', '👕', '🍳', '🛏️', '🗑️', '🪟', '🌿', '🐶', '📦', '🧽', '🪣', '🧺', '🔧', '🚗', '📚', '🧑‍🍳', '💧', '🪞'];
 const PENALTY_EMOJIS = ['🤐', '🚽', '✏️', '😤', '🧸', '⏰', '🙀', '📢', '😡', '👊', '💢', '📱', '🖥️', '🎮', '🍬', '💤'];
@@ -11,8 +12,8 @@ const TYPE_TITLE = {
   tasks: '日常任务设置',
   basic: '基础零花钱设置',
   rewards: '兑换奖励设置',
-  settings: '设置',
   feedback: '用户反馈',
+  maintenance: '系统维护',
 };
 
 Page({
@@ -25,7 +26,8 @@ Page({
     rewards: [],
     currentMember: null,
     otherMembers: [],
-    baseAmount: 2,
+    // 每日基础零花钱（统一金额，完成全部必做任务后领取）
+    dailyBaseAmount: '3',
     // 任务管理（固定搜索/侧栏 + 右侧滚动联动）
     searchKeyword: '',
     activeCat: '赚钱',
@@ -33,6 +35,10 @@ Page({
     penaltyTasks: [],
     searchResults: [],
     scrollIntoId: '',
+    // 任务模板库
+    tplShow: false,
+    tplGroups: [],
+    tplSelectedCount: 0,
     // 奖励设置（心愿/奖品两栏，复用任务管理布局）
     wishList: [],
     prizeList: [],
@@ -68,6 +74,11 @@ Page({
     feedbackContent: '',
     feedbackList: [],
     feedbackListShow: false,
+    // 我的反馈列表弹窗内的来源/降级提示（正常拉云端时为空串）
+    feedbackSourceHint: '',
+    // 家长模式：敏感操作守卫弹窗
+    pwdModalShow: false,
+    pwdModalTitle: '家长验证',
   },
 
   onLoad(options) {
@@ -83,6 +94,10 @@ Page({
     });
     wx.setNavigationBarTitle({ title: this.data.title });
     this.render();
+    // 从首页「作者回复了你的反馈」横幅跳入：自动打开我的反馈弹窗
+    if (options.openFeedback === '1' && type === 'feedback') {
+      setTimeout(() => this.onShowMyFeedbacks(), 60);
+    }
   },
 
   render() {
@@ -124,10 +139,16 @@ Page({
       setTimeout(() => this._measureSections(), 120);
     } else if (type === 'basic') {
       const kw = (this.data.searchKeyword || '').trim();
-      const all = Store.getBasicTasks().map(t => ({ id: t.id, icon: t.icon, name: t.name }));
+      const tasks = Store.getBasicTasks();
+      // 必做任务 = 纯清单，本身不标注金额
+      // 特殊项「💵 每日基础零花钱」是系统保留字段（顶部统一金额），
+      // 历史版本可能残留一条同名任务在基础任务里，渲染时统一过滤掉，避免与顶部卡片功能重复
+      const all = tasks
+        .filter(t => !(t.name === '每日基础零花钱' && t.icon === '💵'))
+        .map(t => ({ id: t.id, icon: t.icon, name: t.name }));
       this.setData({
         basicDisplay: kw ? all.filter(t => t.name.includes(kw)) : all,
-        baseAmount: Store.getSettings().weeklyBaseAmount,
+        dailyBaseAmount: Store.fmt(Store.getDailyBaseAmount()),
       });
     } else if (type === 'rewards') {
       const kw = (this.data.searchKeyword || '').trim();
@@ -153,8 +174,6 @@ Page({
         this.setData({ wishList, prizeList });
       }
       setTimeout(() => this._measureRewardSections(), 120);
-    } else if (type === 'settings') {
-      // 每日基础零花钱已迁移至 basic 页（onEditBaseAmount 复用）
     }
   },
 
@@ -198,6 +217,17 @@ Page({
 
   onDeleteMember(e) {
     const id = e.currentTarget.dataset.id;
+    // 至少保留一位家庭成员：删光成员会让 isEmpty() 判据失效（任务/必做项仍在），
+    // 冷启动不会回流引导页，且引导页没有 UI 入口，用户会被卡在无成员状态
+    if (Store.getMembers().length <= 1) {
+      wx.showModal({
+        title: '无法删除',
+        content: '至少需要保留一位家庭成员。可以先添加新成员，再删除当前成员。',
+        showCancel: false,
+        confirmText: '知道了',
+      });
+      return;
+    }
     const m = Store.getMember(id);
     wx.showModal({
       title: '删除成员',
@@ -205,12 +235,14 @@ Page({
       confirmText: '删除', confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteMember(id);
-        const members = Store.getMembers();
-        if (members.length > 0) Store.setSelectedMemberId(members[0].id);
-        else Store.setSelectedMemberId('');
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteMember(id);
+          const members = Store.getMembers();
+          if (members.length > 0) Store.setSelectedMemberId(members[0].id);
+          else Store.setSelectedMemberId('');
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
@@ -259,20 +291,6 @@ Page({
       .exec();
   },
 
-  // 打卡 ✅：为当前选中成员记录一次任务
-  onCheckinTask(e) {
-    const taskId = e.currentTarget.dataset.id;
-    const memberId = this.data.selectedMemberId;
-    if (!memberId) {
-      this.showToast('请先在首页选择成员');
-      return;
-    }
-    Store.addRecord({ memberId, taskId });
-    const t = Store.getTask(taskId);
-    const sign = t.amount >= 0 ? '+' : '-';
-    this.showToast(`已打卡 ${sign}¥${Math.abs(t.amount).toFixed(1)} 分`);
-  },
-
   onAddTask() {
     this.openModal({
       mode: 'task',
@@ -286,6 +304,78 @@ Page({
       withIcon: true,
       emojis: TASK_EMOJIS.concat(PENALTY_EMOJIS),
     });
+  },
+
+  // ==================== 任务模板库（一键批量导入） ====================
+
+  onOpenTemplates() {
+    this.setData({
+      tplShow: true,
+      tplGroups: this._buildTplGroups([]),
+      tplSelectedCount: 0,
+    });
+  },
+
+  onCloseTemplates() {
+    this.setData({ tplShow: false, tplGroups: [], tplSelectedCount: 0 });
+  },
+
+  // 构建分组数据：disabled = 已有同名任务（避免重复添加）
+  _buildTplGroups(selectedNames) {
+    const selected = selectedNames || [];
+    const existing = Store.getTasks().map(t => (t.name || '').trim());
+    return EARN_CATEGORIES.concat([PENALTY_CATEGORY])
+      .map(cat => ({
+        cat,
+        title: cat === PENALTY_CATEGORY ? `🔴 ${cat}（扣款）` : cat,
+        items: TASK_TEMPLATES
+          .filter(t => t.category === cat)
+          .map(t => ({
+            name: t.name,
+            icon: t.icon,
+            amount: t.amount,
+            absAmount: Math.abs(t.amount).toFixed(1),
+            checked: selected.indexOf(t.name) !== -1,
+            disabled: existing.indexOf(t.name) !== -1,
+          })),
+      }))
+      .filter(g => g.items.length > 0);
+  },
+
+  onToggleTemplate(e) {
+    const name = e.currentTarget.dataset.name;
+    const groups = this.data.tplGroups.map(g => ({
+      ...g,
+      items: g.items.map(it => {
+        if (it.name !== name || it.disabled) return it;
+        return { ...it, checked: !it.checked };
+      }),
+    }));
+    let count = 0;
+    groups.forEach(g => g.items.forEach(it => { if (it.checked) count++; }));
+    this.setData({ tplGroups: groups, tplSelectedCount: count });
+  },
+
+  onConfirmTemplates() {
+    // 一个模板都没勾时给提示，避免按钮「点了没反应」
+    if (this.data.tplSelectedCount === 0) {
+      this.showToast('请先选择要导入的模板');
+      return;
+    }
+    const pickedNames = [];
+    this.data.tplGroups.forEach(g => g.items.forEach(it => { if (it.checked) pickedNames.push(it.name); }));
+    const payload = TASK_TEMPLATES.filter(t => pickedNames.indexOf(t.name) !== -1);
+
+    const res = Store.addTasksFromTemplates(payload);
+    this.setData({ tplShow: false, tplGroups: [], tplSelectedCount: 0 });
+    this.render();
+    if (res.added > 0) {
+      this.showToast(res.skipped > 0
+        ? `已添加 ${res.added} 项，跳过重复 ${res.skipped} 项`
+        : `已添加 ${res.added} 项`);
+    } else {
+      this.showToast('所选模板均已在列表中');
+    }
   },
 
   onEditTask(e) {
@@ -310,18 +400,33 @@ Page({
     const id = e.currentTarget.dataset.id;
     wx.showModal({
       title: '删除任务',
-      content: '确定删除这个任务？相关记录也会删除。',
+      content: '确定删除这个任务？历史打卡记录为快照将保留，已入账余额不受影响。',
       confirmText: '删除', confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteTask(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteTask(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
 
   // ============ 基础任务（搜索 + 编辑 + 删除 + 新增） ============
+
+  // 顶部卡片：一键调整每日基础零花钱（统一金额，与各项必做任务金额无关）
+  onEditDailyTotal() {
+    this.openModal({
+      mode: 'dailyBase',
+      title: '调整每日基础零花钱',
+      amount: Store.fmt(Store.getDailyBaseAmount()),
+      // 顶部调整不需名字/图标字段
+      withName: false,
+      withAmount: true,
+      amountLabel: '每日金额（完成全部必做任务后统一领取）',
+    });
+  },
 
   onBasicSearch(e) {
     this.setData({ searchKeyword: e.detail.value });
@@ -336,7 +441,7 @@ Page({
   onAddBasicTask() {
     this.openModal({
       mode: 'basic',
-      title: '添加基础任务',
+      title: '添加必做任务',
       name: '',
       icon: '✅',
       withIcon: true,
@@ -349,7 +454,7 @@ Page({
     if (!t) return;
     this.openModal({
       mode: 'basic',
-      title: '编辑基础任务',
+      title: '编辑必做任务',
       id: t.id,
       name: t.name,
       icon: t.icon,
@@ -366,9 +471,11 @@ Page({
       confirmText: '删除', confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteBasicTask(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteBasicTask(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
@@ -440,15 +547,20 @@ Page({
   },
 
   // ============ 心愿 ============
+  // 心愿/奖品增删改影响经济闭环（金额可被改成 0.1 钻空子），需家长验证
 
   onAddWish() {
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
+    });
   },
 
   onEditWish(e) {
     const id = e.currentTarget.dataset.wishId;
     if (!Store.getWish(id)) return;
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
+    });
   },
 
   onDeleteWish(e) {
@@ -456,13 +568,15 @@ Page({
     const w = Store.getWish(id);
     wx.showModal({
       title: '删除心愿',
-      content: `确定删除「${w ? w.name : ''}」？相关达成记录也会删除。`,
+      content: `确定删除「${w ? w.name : ''}」？历史达成记录将保留，已扣余额不退回。`,
       confirmText: '删除', confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteWish(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteWish(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
@@ -470,13 +584,17 @@ Page({
   // ============ 奖品 ============
 
   onAddReward() {
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
+    });
   },
 
   onEditReward(e) {
     const id = e.currentTarget.dataset.rewardId;
     if (!Store.getReward(id)) return;
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
+    });
   },
 
   onDeleteReward(e) {
@@ -488,9 +606,11 @@ Page({
       confirmText: '删除', confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteReward(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteReward(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
@@ -504,41 +624,30 @@ Page({
     this.render();
   },
 
-  // ============ 设置 ============
-
-  onEditBaseAmount() {
-    this.openModal({
-      mode: 'setting',
-      title: '每日基础零花钱',
-      name: '',
-      amount: String(this.data.baseAmount),
-      withAmount: true,
-      withName: false,        // 全局设置，不需要名字栏
-      centered: true,         // 居中弹窗（小弹窗更适合居中）
-    });
-  },
-
-  onExport() { /* 保留——从 profile 复用 */ this.showToast('请在主页使用导出'); },
-  onImport() { this.showToast('请在主页使用导入'); },
-  onClearCache() {
-    wx.showModal({
-      title: '清除全部缓存',
-      content: '将删除所有成员、任务、记录、奖励数据，确定？',
-      confirmText: '清除', confirmColor: '#DC2626',
-      success: (res) => {
-        if (!res.confirm) return;
-        Store.clearAll();
-        wx.reLaunch({ url: '/pages/onboarding/index' });
-      },
-    });
-  },
-
   // ============ 保存（按 modal.mode 分发） ============
+  // 改规则类操作（任务/基础任务/金额设置）需家长验证；member 兼容保留（实际走 member-modal）
 
   onSaveModal() {
     const m = this.data.modal;
+    // 提前校验，避免无效输入也弹密码
     if (m.mode === 'member') {
       if (!m.name.trim()) { this.showToast('请输入名字'); return; }
+    } else if (m.mode === 'task') {
+      if (!m.name.trim()) { this.showToast('请输入任务名称'); return; }
+      const amount = parseFloat(m.amount);
+      if (isNaN(amount) || amount <= 0) { this.showToast('请输入有效金额'); return; }
+    } else if (m.mode === 'basic') {
+      if (!m.name.trim()) { this.showToast('请输入任务名称'); return; }
+    } else if (m.mode === 'dailyBase') {
+      const amount = parseFloat(m.amount);
+      if (isNaN(amount) || amount <= 0) { this.showToast('请输入有效金额'); return; }
+    }
+    this.guardSensitive(() => this._doSaveModal());
+  },
+
+  _doSaveModal() {
+    const m = this.data.modal;
+    if (m.mode === 'member') {
       if (m.id) {
         Store.updateMember(m.id, { name: m.name, avatar: m.icon, color: m.color });
         this.showToast('成员已更新');
@@ -548,17 +657,21 @@ Page({
         this.showToast(`已添加成员「${member.name}」`);
       }
     } else if (m.mode === 'task') {
-      if (!m.name.trim()) { this.showToast('请输入任务名称'); return; }
       const amount = parseFloat(m.amount);
-      if (isNaN(amount) || amount <= 0) { this.showToast('请输入有效金额'); return; }
       const finalAmount = m.type === 'penalty' ? -Math.abs(amount) : Math.abs(amount);
-      // category 按类型映射（保留老数据结构兼容）
+      // category：编辑时保留原分类（模板库导入的任务各自带分类，如"洗碗"=厨房餐饮），
+      // 仅新增、或用户把类型从赚改扣（反之亦然）时才回落到该类型的默认分类
+      const old = m.id ? Store.getTask(m.id) : null;
+      // 旧数据可能没有 type 字段（视为 earn），避免误判为"类型变更"而重置分类
+      const oldType = (old && old.type) || 'earn';
+      const typeChanged = !!old && oldType !== m.type;
+      const defaultCategory = m.type === 'penalty' ? '坏习惯' : '日常清洁';
       const payload = {
         name: m.name,
         icon: m.icon,
         amount: finalAmount,
         type: m.type,
-        category: m.type === 'penalty' ? '坏习惯' : '日常清洁',
+        category: (!old || typeChanged) ? defaultCategory : (old.category || defaultCategory),
       };
       if (m.id) {
         Store.updateTask(m.id, payload);
@@ -568,20 +681,19 @@ Page({
         this.showToast('任务已添加');
       }
     } else if (m.mode === 'basic') {
-      if (!m.name.trim()) { this.showToast('请输入任务名称'); return; }
+      const payload = { name: m.name, icon: m.icon };
       if (m.id) {
-        Store.updateBasicTask(m.id, { name: m.name, icon: m.icon });
+        Store.updateBasicTask(m.id, payload);
         this.showToast('任务已更新');
       } else {
-        Store.addBasicTask({ name: m.name, icon: m.icon });
+        Store.addBasicTask(payload);
         this.showToast('任务已添加');
       }
+    } else if (m.mode === 'dailyBase') {
+      Store.setDailyBaseAmount(parseFloat(m.amount));
+      this.showToast('已更新每日金额');
     } else if (m.mode === 'wish' || m.mode === 'reward') {
-      // wish/reward 已迁移到 wish-modal 公共组件，不再走通用 modal
-      // （兼容历史调用，实际永远不会命中） else if (m.mode === 'setting') {
-      const v = parseFloat(m.amount);
-      Store.updateSettings({ weeklyBaseAmount: isNaN(v) || v <= 0 ? 2 : v });
-      this.showToast('已更新');
+      // wish/reward 已迁移到 wish-modal 公共组件，不再走通用 modal（兼容历史调用）
     }
     this.onCloseModal();
     this.render();
@@ -593,20 +705,81 @@ Page({
     this.setData({ feedbackContent: e.detail.value });
   },
 
-  // 提交反馈（全局共享，不按成员隔离）
+  // 提交反馈：本地留档（我的反馈）+ 云函数写入作者云端收集箱（未开通/失败不影响本地）
   onSubmitFeedback() {
     const content = (this.data.feedbackContent || '').trim();
     if (!content) {
       this.showToast('请先输入反馈内容');
       return;
     }
+    // 1) 本地留档（历史可查，任何情况下都保存）
     Store.addFeedback({ content });
     this.setData({ feedbackContent: '' });
-    this.showToast('感谢你的反馈！❤️');
+
+    // 2) 云端收集（可选能力，失败静默降级为仅本地）
+    if (!wx.cloud) {
+      this.showToast('反馈已保存（云服务未开启，作者可能收不到）');
+      return;
+    }
+    wx.showLoading({ title: '发送中…', mask: true });
+    wx.cloud.callFunction({
+      name: 'collectFeedback',
+      data: { content },
+    }).then(res => {
+      wx.hideLoading();
+      const r = (res && res.result) || {};
+      this.showToast(r.ok ? '反馈已送达，感谢！❤️' : `已存本地，上传失败：${r.msg || '未知错误'}`);
+    }).catch(err => {
+      wx.hideLoading();
+      console.error('collectFeedback 调用失败', err);
+      const detail = (err && err.errMsg) || '';
+      const hint = detail.indexOf('FunctionName') >= 0 || detail.indexOf('not found') >= 0
+        ? '收集功能未部署'
+        : '云服务不可用';
+      this.showToast(`已存本地，${hint}，未能上传`);
+    });
   },
 
-  // 我的反馈列表
+  // 我的反馈列表：优先拉云端（含作者回复），云端不可用时降级显示本地历史
   onShowMyFeedbacks() {
+    // 云端查询前先把弹窗打开，避免加载时空白
+    this.setData({ feedbackListShow: true });
+    if (!wx.cloud) {
+      this._showLocalFeedbacks('（云服务未开启，仅显示本机历史，作者回复不可见）');
+      return;
+    }
+    wx.showLoading({ title: '加载中…' });
+    wx.cloud.callFunction({ name: 'getMyFeedbacks' }).then(res => {
+      wx.hideLoading();
+      const r = (res && res.result) || {};
+      if (r.ok) {
+        const list = (r.list || []).map(f => ({
+          id: f.id,
+          content: f.content,
+          dateText: this._formatDate(f.createdAt),
+          reply: f.reply || '',
+          hasReply: !!(f.reply && String(f.reply).trim()),
+          replyDateText: this._fmtReplyTime(f.replyTime),
+        }));
+        this.setData({ feedbackList: list, feedbackSourceHint: '' });
+        // 已展示过的回复标记为已读，首页横幅随之消失
+        const repliedKeys = (r.list || [])
+          .filter(f => f && f.reply && String(f.reply).trim())
+          .map(f => Store.feedbackReplyKey(f));
+        if (repliedKeys.length > 0) Store.markFeedbacksSeen(repliedKeys);
+        Store.setFeedbackNotice(0);
+      } else {
+        this._showLocalFeedbacks(`（云端查询失败：${r.msg || '未知错误'}，已显示本机历史）`);
+      }
+    }).catch(err => {
+      wx.hideLoading();
+      console.error('getMyFeedbacks 调用失败', err);
+      this._showLocalFeedbacks('（云服务不可用，已显示本机历史）');
+    });
+  },
+
+  // 降级：显示本地历史反馈（无云端回复）
+  _showLocalFeedbacks(hint) {
     const list = Store.getFeedbacks()
       .slice()
       .reverse()
@@ -614,12 +787,54 @@ Page({
         id: f.id,
         content: f.content,
         dateText: this._formatDate(f.createdAt),
+        reply: '',
+        hasReply: false,
+        replyDateText: '',
       }));
-    this.setData({ feedbackList: list, feedbackListShow: true });
+    this.setData({ feedbackList: list, feedbackSourceHint: hint });
   },
 
   onCloseFeedbackList() {
     this.setData({ feedbackListShow: false });
+  },
+
+  // ==================== 系统维护 ====================
+
+  // 清除所有记录：删流水/兑换/心愿达成/成就/连击，保留成员与配置（确认 → 家长守卫 → 执行）
+  onClearAllRecords() {
+    wx.showModal({
+      title: '清除所有记录',
+      content: '将删除全部打卡与收支记录、兑换记录、心愿达成记录、成就解锁与连续打卡。\n\n成员与任务/奖励配置保留，各成员余额将归零。此操作不可恢复，确定继续吗？',
+      confirmText: '清除',
+      confirmColor: '#DC2626',
+      cancelText: '取消',
+      success: (res) => {
+        if (!res.confirm) return;
+        this.guardSensitive(() => {
+          Store.clearAllRecords();
+          this.showToast('已清除全部记录');
+          setTimeout(() => wx.navigateBack(), 900);
+        });
+      },
+    });
+  },
+
+  // 重置系统：清空全部数据并回到首次引导（确认 → 家长守卫 → 执行）
+  onResetSystem() {
+    wx.showModal({
+      title: '重置系统',
+      content: '将清空本机全部数据（成员、任务、奖励、记录、设置、家长密码等），并回到首次使用引导重新设置。\n\n此操作不可恢复，确定继续吗？',
+      confirmText: '重置',
+      confirmColor: '#DC2626',
+      cancelText: '取消',
+      success: (res) => {
+        if (!res.confirm) return;
+        this.guardSensitive(() => {
+          Store.clearAll();
+          wx.reLaunch({ url: '/pages/onboarding/index' });
+        });
+      },
+    });
   },
 
   _formatDate(iso) {
@@ -629,10 +844,48 @@ Page({
     return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
   },
 
+  // 作者回复时间：控制台手填 "YYYY-MM-DD HH:mm"（无时区，直接展示）或标准时间（带 Z/±HH:mm，转本地展示）
+  _fmtReplyTime(t) {
+    if (!t) return '';
+    const s = String(t);
+    // 带时区标记（UTC Z 或 ±HH:mm）→ Date 解析后转本地时区
+    if (/[zZ]$/.test(s) || /[+-]\d{2}:\d{2}$/.test(s)) {
+      return this._formatDate(s);
+    }
+    // 作者手填的本地时间（无时区信息）→ 原样展示
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(s)) return s.replace('T', ' ').slice(0, 16);
+    return this._formatDate(s);
+  },
+
   showToast(text) {
     this.setData({ toast: { show: true, text } });
     if (this._t) clearTimeout(this._t);
     this._t = setTimeout(() => this.setData({ 'toast.show': false }), 2200);
+  },
+
+  // ==================== 家长模式守卫 ====================
+
+  guardSensitive(cb) {
+    if (!Store.hasParentPassword()) {
+      cb();
+      return;
+    }
+    this._pendingAction = cb;
+    this.setData({ pwdModalShow: true, pwdModalTitle: '家长验证' });
+  },
+
+  onPwdSuccess() {
+    this.setData({ pwdModalShow: false });
+    if (this._pendingAction) {
+      const fn = this._pendingAction;
+      this._pendingAction = null;
+      fn();
+    }
+  },
+
+  onPwdCancel() {
+    this.setData({ pwdModalShow: false });
+    this._pendingAction = null;
   },
 
   noop() {},

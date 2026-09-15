@@ -89,6 +89,8 @@ Component({
       if (this.data.withAmount) {
         data[isReward ? 'amount' : 'targetAmount'] = parseFloat(this.data.amount);
       }
+      // 保存结果对象（新增返回新实体；编辑为 null），最后统一 emit saved 让父层关闭弹窗
+      let created = null;
       if (this.data.editId) {
         if (isReward) Store.updateReward(this.data.editId, data);
         else Store.updateWish(this.data.editId, data);
@@ -96,7 +98,7 @@ Component({
       } else {
         // 新增心愿需要当前选中成员 id
         if (!isReward) data.memberId = Store.getSelectedMemberId();
-        const created = isReward ? Store.addReward(data) : Store.addWish(data);
+        created = isReward ? Store.addReward(data) : Store.addWish(data);
         wx.showToast({ title: `已添加「${name}」`, icon: 'none' });
       }
       this.triggerEvent('saved', { item: created });

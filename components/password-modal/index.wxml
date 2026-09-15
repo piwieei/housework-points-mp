@@ -1,0 +1,24 @@
+<!-- 家长密码弹窗：4 位数字键盘，白卡 + 黑边 + 硬阴影（neo-brutalism） -->
+<view wx:if="{{show}}" class="pm-overlay" catchtouchmove="noop">
+  <view class="pm-card {{shaking ? 'pm-shake' : ''}}">
+    <view class="pm-title">{{title}}</view>
+
+    <view class="pm-dots">
+      <view class="pm-dot {{pwd.length >= 1 ? 'filled' : ''}}"></view>
+      <view class="pm-dot {{pwd.length >= 2 ? 'filled' : ''}}"></view>
+      <view class="pm-dot {{pwd.length >= 3 ? 'filled' : ''}}"></view>
+      <view class="pm-dot {{pwd.length >= 4 ? 'filled' : ''}}"></view>
+    </view>
+
+    <view class="pm-keyboard">
+      <view class="pm-key" hover-class="pm-key-pressed" wx:for="{{[1,2,3,4,5,6,7,8,9]}}" wx:key="index" data-d="{{item}}" bindtap="onDigit">{{item}}</view>
+      <view class="pm-key pm-key-empty"></view>
+      <view class="pm-key" hover-class="pm-key-pressed" data-d="0" bindtap="onDigit">0</view>
+      <view class="pm-key pm-key-del" hover-class="pm-key-pressed" bindtap="onDelete">⌫</view>
+    </view>
+
+    <view wx:if="{{mode === 'verify'}}" class="pm-forgot" hover-class="pm-forgot-pressed" bindtap="onForgotPassword">忘记密码？</view>
+
+    <view class="pm-cancel" hover-class="pm-key-pressed" bindtap="onClose">取消</view>
+  </view>
+</view>

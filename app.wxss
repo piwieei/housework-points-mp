@@ -1,5 +1,5 @@
 /**
- * 家庭赚¥指南 - 全局样式
+ * 家务打卡小达人 - 全局样式
  *
  * 设计令牌（WXSS 不支持 CSS 变量，全部硬编码）：
  *  - 黑边    : 2px solid #1A1A1A
@@ -217,6 +217,7 @@ page {
   justify-content: center;
 }
 
+/* 底部抽屉。overflow:hidden 兜底（2026-09-14）：万一滚动区高度异常，内容也不会溢出卡片盖住 footer */
 .modal {
   background: #FFFFFF;
   width: 100%;
@@ -229,6 +230,7 @@ page {
   position: relative;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
   box-sizing: border-box;
+  overflow: hidden;
   /* TabBar 留位挪到 modal-footer 内部 padding，让保存按钮贴内容底部 */
 }
 
@@ -238,7 +240,9 @@ page {
   justify-content: space-between;
   padding: 14px 18px;
   border-bottom: 2px solid #1A1A1A;
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：标题栏高度必须稳定 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上（列表滚到底也不会压住标题） */
 }
 
 .modal-title { font-size: 16px; font-weight: 800; color: #1A1A1A; }
@@ -256,19 +260,59 @@ page {
   border: 2px solid #1A1A1A;
 }
 
+/* ⚠️ 弹窗滚动区三要素（缺一个就「滑不动」，2026-09-14 真机 + 工具双失败后定稿）：
+   ① 必须是 <scroll-view scroll-y="true"> —— 普通 view 的 overflow 滚动真机不生效；
+   ② 必须有「确定高度」 —— scroll-view 没有确定高度就不会产生滚动区。
+      只写 flex:1 不够：父级 max-height 约束下真机拿不到确定高度，
+      故这里额外用 max-height 兜底（内容超出即得到确定高度，内容少则自然收紧）；
+   ③ 祖先链上不能有 catchtouchmove —— 它会阻止内部滚动
+      （所以遮罩改用 .modal-scroll-blocker 兄弟层拦截，见下方说明）。 */
 .modal-body {
   padding: 16px 18px;
   width: 100%;
   box-sizing: border-box;
-  flex: 1;                /* 占满 modal-header + modal-footer 之间的剩余空间 */
-  min-height: 0;          /* 关键：flex item 必须设 min-height:0 才不会被内容撑开 */
-  overflow-y: auto;       /* CSS 滚动（普通 view，无需 scroll-view 组件显式高度） */
+  flex: 1 1 auto;                             /* 父级高度确定时撑满 header/footer 之间 */
+  min-height: 0;                              /* flex item 必须 min-height:0 才可收缩 */
+  max-height: calc(88vh - 250px);             /* ★ 确定高度：88vh 扣掉 header(66) + footer(≈149)=215，
+                                                 再留字体放大余量（1.5 倍字号时约需 244）。
+                                                 预留值必须【大于】两者实际之和，否则总和超过 88vh，
+                                                 会被 .modal 的 overflow:hidden 从底部裁掉 ——
+                                                 现象就是「底部按钮被切掉一半」。 */
   -webkit-overflow-scrolling: touch;
+}
+
+/* 长列表弹窗（如任务模板库 64 条）：给抽屉一个【确定高度】，header / 滚动区 / footer
+   三段的尺寸全部交给 flex 精确分配，不再依赖 px 预留值去猜 —— 彻底杜绝
+   「底部按钮被裁切」与「标题被压住」。内容不超过一屏时用普通 .modal（自适应高度）即可，
+   长列表才加这个类，视觉上就是一张接近全屏的抽屉。
+   ⚠️ 与 .modal-card（居中卡片）互斥，不要同时加。 */
+.modal.modal-tall {
+  height: 88vh;
+}
+.modal.modal-tall .modal-body {
+  max-height: none;      /* 高度已由 flex 分配（确定值），无需再设上限 */
+}
+
+/* 遮罩层「禁止背后页面跟手滚动」专用层（2026-09-14）：
+   必须放在蒙层里、且是弹窗面板的【兄弟】而非祖先 —— 否则 catchtouchmove 会连带锁死弹窗内滚动。
+   用法：<view class="modal-overlay" bindtap="onClose">
+           <view class="modal-scroll-blocker" catchtouchmove="noop"></view>
+           <view class="modal" catchtap="noop">…</view>
+         </view>
+   点空白仍能关闭弹窗（tap 会冒泡到 overlay）。 */
+.modal-scroll-blocker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
 }
 
 /* 弹窗底部固定操作区：flex 子元素，自然贴底，按钮紧凑居中只包文字 */
 .modal-footer {
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：底部按钮必须完整可见 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上，绝不被列表遮挡 */
   padding: 12px 18px calc(12px + 50px + env(safe-area-inset-bottom));  /* 给 TabBar 留 50px */
   border-top: 2px solid #1A1A1A;
   background: #FFFFFF;
@@ -329,6 +373,7 @@ page {
 }
 .modal.modal-card .modal-body {
   padding: 24rpx 28rpx;
+  max-height: calc(80vh - 170px);   /* 居中卡片：80vh 扣掉 header(≈57) + footer(≈62)，同样留字体放大余量 */
 }
 .modal.modal-card .modal-footer {
   padding: 16rpx 28rpx 24rpx;
@@ -410,6 +455,7 @@ page {
   box-shadow: 3px 3px 0 #1A1A1A;
 }
 .empty-state-text { text-align: center; color: #1A1A1A; font-size: 14px; font-weight: 600; }
+.empty-state-sub { text-align: center; color: #666; font-size: 12px; margin-top: 4px; }
 
 /* ==================== Toast ==================== */
 .toast {

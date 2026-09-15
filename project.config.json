@@ -1,5 +1,5 @@
 {
-  "description": "家庭赚¥指南 - 家务赚钱任务小程序",
+  "description": "家务打卡小达人 - 家务赚钱任务小程序",
   "packOptions": {
     "ignore": [],
     "include": []
@@ -34,10 +34,12 @@
   },
   "compileType": "miniprogram",
   "libVersion": "3.4.0",
-  "appid": "wxd7c163136dda193c",
-  "projectname": "housework-points-mp",
+  "appid": "wx4c290a8ec3d4fdf7",
+  "projectname": "家务打卡小达人",
+  "cloudfunctionRoot": "cloudfunctions/",
   "miniprogramRoot": "./",
   "condition": {},
   "simulatorPluginLibVersion": {},
-  "editorSetting": {}
+  "editorSetting": {},
+  "isGameTourist": false
 }

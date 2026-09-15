@@ -1,0 +1,276 @@
+/* 家长周报：白卡 + 2px 黑边 + 硬阴影（与全站 neo-brutalism 统一） */
+.page-content {
+  padding: 16rpx 24rpx calc(40rpx + env(safe-area-inset-bottom));
+}
+
+/* 周切换条 */
+.week-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18rpx;
+  box-shadow: 6rpx 6rpx 0 #1A1A1A;
+  padding: 14rpx 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.wn-btn {
+  width: 72rpx;
+  height: 72rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 44rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  background: #F3F4F6;
+  border: 2px solid #1A1A1A;
+  border-radius: 14rpx;
+  box-shadow: 4rpx 4rpx 0 rgba(26, 26, 26, 0.8);
+}
+
+.wn-pressed {
+  transform: translate(3rpx, 3rpx);
+  box-shadow: 1rpx 1rpx 0 rgba(26, 26, 26, 0.8);
+}
+
+.wn-disabled {
+  opacity: 0.35;
+  box-shadow: none;
+}
+
+.wn-label {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  padding: 8rpx 26rpx;
+  border: 2px solid #1A1A1A;
+  border-radius: 999rpx;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+/* 本周：黄底高亮 + 硬阴影，作为"当前所在周"的状态标记 */
+.wn-label-cur {
+  background: #FFC93C;
+  box-shadow: 3rpx 3rpx 0 #1A1A1A;
+}
+
+/* 历史周：浅灰底、无阴影，视觉上退后 */
+.wn-label-past {
+  background: #F3F4F6;
+  color: rgba(26, 26, 26, 0.7);
+}
+
+/* 卡片通用 */
+.rw-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 18rpx;
+  box-shadow: 6rpx 6rpx 0 #1A1A1A;
+  padding: 24rpx;
+  margin-bottom: 20rpx;
+}
+
+.rw-card-title {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  margin-bottom: 20rpx;
+}
+
+/* 家庭总览 2×2 */
+.ov-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16rpx;
+}
+
+.ov-item {
+  background: #F9FAFB;
+  border: 2px solid #1A1A1A;
+  border-radius: 14rpx;
+  padding: 16rpx 20rpx;
+}
+
+.ov-num {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  font-feature-settings: 'tnum';
+}
+
+.ov-num.green { color: #16A34A; }
+.ov-num.red { color: #DC2626; }
+
+.ov-label {
+  font-size: 24rpx;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-top: 4rpx;
+}
+
+/* 空态 */
+.rw-empty {
+  text-align: center;
+  padding: 48rpx 24rpx;
+}
+
+.rw-empty-icon { font-size: 56rpx; }
+.rw-empty-text {
+  font-size: 28rpx;
+  color: #1A1A1A;
+  opacity: 0.7;
+  margin-top: 12rpx;
+}
+
+/* 成员卡片 */
+.mc-head {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.mc-name-wrap { flex: 1; min-width: 0; }
+
+.mc-name {
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.mc-checkin {
+  font-size: 26rpx;
+  color: #1A1A1A;
+  opacity: 0.75;
+  margin-top: 4rpx;
+}
+
+.mc-streak {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  background: #FFC93C;
+  border: 2px solid #1A1A1A;
+  border-radius: 999rpx;
+  padding: 4rpx 14rpx;
+}
+
+/* 环比标签 */
+.mc-delta {
+  display: inline-block;
+  font-size: 24rpx;
+  font-weight: 700;
+  border-radius: 999rpx;
+  padding: 4rpx 16rpx;
+  margin: 14rpx 0 0;
+}
+
+.mc-delta.up {
+  background: #DCFCE7;
+  color: #16A34A;
+}
+
+.mc-delta.down {
+  background: #FEE2E2;
+  color: #DC2626;
+}
+
+.mc-delta.flat {
+  background: #F3F4F6;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+/* 四栏收支（赚取 / 罚扣 / 支出 / 余额，与总览口径一一对应） */
+.mc-stats {
+  display: flex;
+  gap: 8rpx;
+  margin-top: 16rpx;
+}
+
+.mc-stat {
+  flex: 1;
+  min-width: 0;
+  background: #F9FAFB;
+  border: 2px solid #1A1A1A;
+  border-radius: 14rpx;
+  padding: 12rpx 10rpx;
+}
+
+.mc-stat-label {
+  font-size: 22rpx;
+  color: #1A1A1A;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+.mc-stat-val {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  margin-top: 4rpx;
+  font-feature-settings: 'tnum';
+}
+
+.mc-stat-val.green { color: #16A34A; }
+.mc-stat-val.red { color: #DC2626; }
+
+/* 热门任务 */
+.hot-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  padding: 12rpx 0;
+  border-bottom: 2rpx dashed rgba(26, 26, 26, 0.2);
+}
+
+.hot-row:last-child { border-bottom: none; }
+
+.hot-icon { font-size: 32rpx; flex-shrink: 0; }
+
+.hot-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hot-count {
+  flex-shrink: 0;
+  font-size: 24rpx;
+  color: #1A1A1A;
+  opacity: 0.7;
+}
+
+.hot-amount {
+  flex-shrink: 0;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #16A34A;
+  font-feature-settings: 'tnum';
+}
+
+/* 分享本周战报 */
+.wk-share-btn {
+  margin: 4px 0 20px;
+  width: 100%;
+  padding: 14px 0;
+  background: #FFC93C;
+  color: #1A1A1A;
+  border: 2px solid #1A1A1A;
+  border-radius: 14px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.wk-share-btn::after { border: none; }

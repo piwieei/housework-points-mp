@@ -1,0 +1,9 @@
+{
+  "name": "getMyFeedbacks",
+  "version": "1.0.0",
+  "description": "读取当前用户提交的反馈（含作者回复）",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "~2.6.3"
+  }
+}

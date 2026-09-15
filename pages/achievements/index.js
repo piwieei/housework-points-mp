@@ -7,6 +7,39 @@ function pad(n) {
 }
 
 Page({
+  // 分享：转发家庭群 / 朋友圈
+  onShareAppMessage() {
+    const info = this._shareBadgeInfo();
+    return {
+      title: info
+        ? `我家${info.name}已经集齐 ${info.unlocked} 枚成就徽章 🏅`
+        : '我家娃的成就墙，攒了多少枚徽章？🏅',
+      path: '/pages/home/index?from=share',
+    };
+  },
+  onShareTimeline() {
+    const info = this._shareBadgeInfo();
+    return {
+      title: info
+        ? `家务打卡小达人｜${info.name} 的 ${info.unlocked} 枚成就徽章`
+        : '家务打卡小达人｜孩子的成就徽章墙',
+    };
+  },
+
+  // 分享文案用的徽章数据（取当前选中成员）
+  _shareBadgeInfo() {
+    try {
+      const id = Store.getSelectedMemberId() || (Store.getMembers()[0] || {}).id;
+      if (!id) return null;
+      const member = Store.getMembers().find(m => m.id === id);
+      const unlocked = Store.getAllAchievements(id).filter(a => a.unlocked).length;
+      if (!member || unlocked <= 0) return null;
+      return { name: member.name, unlocked };
+    } catch (e) {
+      return null;
+    }
+  },
+
   data: {
     subTab: 'achievements',
     stats: { unlocked: 0, bestStreak: 0, totalEarned: '0.0' },
@@ -18,6 +51,9 @@ Page({
     recordFilterMember: '',
     recordFilterType: '',
     recordDates: [],
+    // 家长模式：敏感操作守卫弹窗
+    pwdModalShow: false,
+    pwdModalTitle: '家长验证',
   },
 
   onShow() {
@@ -38,7 +74,7 @@ Page({
         avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
-        balance: Store.getMemberBalance(m.id).toFixed(1),
+        balance: Store.fmt(Store.getMemberBalance(m.id)),
       })),
       selectedMemberId: sel,
     });
@@ -227,6 +263,31 @@ Page({
     return sel;
   },
 
+  // ==================== 家长模式守卫 ====================
+
+  guardSensitive(cb) {
+    if (!Store.hasParentPassword()) {
+      cb();
+      return;
+    }
+    this._pendingAction = cb;
+    this.setData({ pwdModalShow: true, pwdModalTitle: '家长验证' });
+  },
+
+  onPwdSuccess() {
+    this.setData({ pwdModalShow: false });
+    if (this._pendingAction) {
+      const fn = this._pendingAction;
+      this._pendingAction = null;
+      fn();
+    }
+  },
+
+  onPwdCancel() {
+    this.setData({ pwdModalShow: false });
+    this._pendingAction = null;
+  },
+
   onDeleteRecord(e) {
     const { id, source } = e.currentTarget.dataset;
     wx.showModal({
@@ -236,10 +297,12 @@ Page({
       confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        if (source === 'record') Store.deleteRecord(id);
-        else if (source === 'redeem') Store.deleteRedemption(id);
-        else if (source === 'wish') Store.deleteWishAchievement(id);
-        this.renderRecords();
+        this.guardSensitive(() => {
+          if (source === 'record') Store.deleteRecord(id);
+          else if (source === 'redeem') Store.deleteRedemption(id);
+          else if (source === 'wish') Store.deleteWishAchievement(id);
+          this.renderRecords();
+        });
       },
     });
   },

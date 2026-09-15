@@ -41,6 +41,7 @@
           <text class="ach-badge-icon">{{item.icon}}</text>
         </view>
         <view class="ach-badge-name">{{item.name}}</view>
+        <view wx:if="{{item.reward}}" class="ach-badge-reward">+¥{{item.reward}}</view>
         <view wx:if="{{!item.unlocked}}" class="ach-badge-lock">🔒</view>
       </view>
     </view>
@@ -104,4 +105,7 @@
       </view>
     </view>
   </block>
+
+  <!-- 家长模式：敏感操作密码验证 -->
+  <password-modal show="{{pwdModalShow}}" title="{{pwdModalTitle}}" bind:success="onPwdSuccess" bind:close="onPwdCancel" />
 </view>

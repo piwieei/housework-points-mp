@@ -80,9 +80,9 @@
         fontSize="16px"
       />
       <view class="income-member-name">{{item.name}}</view>
-      <view class="income-member-num earn">+¥{{item.earned.toFixed(1)}}</view>
-      <view class="income-member-num penalty" wx:if="{{item.penalty > 0}}">-¥{{item.penalty.toFixed(1)}}</view>
-      <view class="income-member-balance">¥{{item.balance.toFixed(1)}}</view>
+      <view class="income-member-num earn">+¥{{item.earned}}</view>
+      <view class="income-member-num penalty" wx:if="{{item.hasPenalty}}">-¥{{item.penalty}}</view>
+      <view class="income-member-balance">¥{{item.balance}}</view>
     </view>
 
     <view class="section-header" style="margin-top:12px"><view class="section-header-title">任务排行</view></view>

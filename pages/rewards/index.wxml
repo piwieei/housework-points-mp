@@ -112,4 +112,7 @@
   </view>
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
+
+  <!-- 家长模式：心愿/奖品增删改密码验证 -->
+  <password-modal show="{{pwdModalShow}}" title="{{pwdModalTitle}}" bind:success="onPwdSuccess" bind:close="onPwdCancel" />
 </view>

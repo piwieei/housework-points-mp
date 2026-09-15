@@ -10,6 +10,8 @@
  * - 金额单位统一为「元」
  */
 
+const { TASK_TEMPLATES, BASIC_TEMPLATES } = require('./task-templates.js');
+
 const Store = {
   // 存储键名
   KEYS: {
@@ -26,6 +28,10 @@ const Store = {
     ACHIEVEMENTS: 'hw2_achievements',
     SELECTED_MEMBER: 'hw2_selected_member',
     FEEDBACKS: 'hw2_feedbacks',
+    FEEDBACK_SEEN: 'hw2_feedback_seen',          // 已读的作者回复（"反馈id|回复时间" 列表）
+    FEEDBACK_CHECK_AT: 'hw2_feedback_check_at',  // 上次云端检查时间戳（冷启动查询节流）
+    FEEDBACK_NOTICE: 'hw2_feedback_notice',      // 待提示的未读回复数（首页横幅）
+    PARENT_PASSWORD: 'hw2_parent_password',
   },
 
   // ==================== 基础工具 ====================
@@ -52,6 +58,17 @@ const Store = {
 
   _uid() {
     return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  },
+
+  // 金额统一转「分」参与比较，消除 0.1+0.2 类浮点误差（0.5-0.4=0.0999... 误拒 0.1 兑换）
+  _cents(n) {
+    return Math.round((Number(n) + Number.EPSILON) * 100);
+  },
+
+  // 金额展示：四舍五入到分并去掉多余尾零（0.30000000000000004 → "0.3"、2 → "2"、1.5 → "1.5"）
+  fmt(n) {
+    const v = Math.round((Number(n) + Number.EPSILON) * 100) / 100;
+    return String(v);
   },
 
   _nowISO() {
@@ -84,11 +101,16 @@ const Store = {
 
   getSettings() {
     const defaults = {
-      weeklyBaseAmount: 2, // 每日基础零花钱（元）
+      dailyBaseAmount: 3, // 每日基础零花钱（元）：完成全部必做任务后统一领取，与每项任务金额无关
       payday: 'sunday',    // 发薪日（保留字段）
     };
     try {
-      const parsed = wx.getStorageSync(this.KEYS.SETTINGS) || {};
+      let parsed = wx.getStorageSync(this.KEYS.SETTINGS) || {};
+      // 兼容历史字段：旧版 weeklyBaseAmount → 迁移为 dailyBaseAmount
+      if (parsed.weeklyBaseAmount !== undefined && parsed.dailyBaseAmount === undefined) {
+        parsed = { ...parsed, dailyBaseAmount: parsed.weeklyBaseAmount };
+        wx.setStorageSync(this.KEYS.SETTINGS, parsed);
+      }
       return { ...defaults, ...parsed };
     } catch (e) {
       return defaults;
@@ -99,6 +121,23 @@ const Store = {
     const settings = { ...this.getSettings(), ...updates };
     wx.setStorageSync(this.KEYS.SETTINGS, settings);
     return settings;
+  },
+
+  // 每日基础零花钱：完成全部必做任务后统一领取的金额（分精度）
+  getDailyBaseAmount() {
+    const v = Number(this.getSettings().dailyBaseAmount);
+    return Number.isFinite(v) ? Math.max(0, Math.round((v + Number.EPSILON) * 100) / 100) : 0;
+  },
+
+  setDailyBaseAmount(v) {
+    const n = Math.max(0, Math.round((Number(v) + Number.EPSILON) * 100) / 100);
+    this.updateSettings({ dailyBaseAmount: Number.isFinite(n) ? n : 0 });
+    // 顺手清理历史「差额法虚拟任务」残留——此任务已无意义（金额改独立字段），
+    // 读取层虽已过滤，这里再把它从存储里真正删掉
+    const raw = this._readBasicTasks();
+    const cleaned = raw.filter(t => !(t.name === '每日基础零花钱' && t.icon === '💵'));
+    if (cleaned.length !== raw.length) this._write(this.KEYS.BASIC_TASKS, cleaned);
+    return this.getDailyBaseAmount();
   },
 
   // ==================== 成员管理 ====================
@@ -138,12 +177,25 @@ const Store = {
   },
 
   deleteMember(id) {
+    // 不变量：家庭至少保留一位成员。删光后 isEmpty() 判据（成员+任务+必做项）不成立，
+    // 冷启动不会回流引导页，用户会被卡在无成员状态。全量重置请走 clearAll()
+    if (this.getMembers().length <= 1) return false;
     const members = this.getMembers().filter(m => m.id !== id);
     const records = this.getRecords().filter(r => r.memberId !== id);
     const redemptions = this.getRedemptions().filter(r => r.memberId !== id);
+    // 关联数据一并清理，避免孤儿达成记录污染成就流水与统计：
+    // 心愿、心愿达成记录、连续打卡、成就解锁
+    const wishes = this.getWishes().filter(w => w.memberId !== id);
+    const wishAchievements = this.getWishAchievements().filter(a => a.memberId !== id);
+    const streaks = this._getStreaks().filter(s => s.memberId !== id);
+    const achievements = this._getAchievements().filter(a => a.memberId !== id);
     this._write(this.KEYS.MEMBERS, members);
     this._write(this.KEYS.RECORDS, records);
     this._write(this.KEYS.REDEMPTIONS, redemptions);
+    this._write(this.KEYS.WISHES, wishes);
+    this._write(this.KEYS.WISH_ACHIEVEMENTS, wishAchievements);
+    this._write(this.KEYS.STREAKS, streaks);
+    this._write(this.KEYS.ACHIEVEMENTS, achievements);
     return true;
   },
 
@@ -214,32 +266,79 @@ const Store = {
     return true;
   },
 
+  /**
+   * 批量导入任务模板（模板库一键导入）
+   * 按名称去重：已存在同名任务的模板自动跳过，避免重复添加
+   * @param {Array} list [{ name, icon, amount, type, category }]
+   * @returns {{added: number, skipped: number, addedNames: string[], skippedNames: string[]}}
+   */
+  addTasksFromTemplates(list) {
+    const templates = Array.isArray(list) ? list : [];
+    const tasks = this.getTasks();
+    const exists = name => tasks.some(t => (t.name || '').trim() === String(name).trim());
+    const addedNames = [];
+    const skippedNames = [];
+
+    templates.forEach(t => {
+      const name = String((t && t.name) || '').trim();
+      if (!name) return;
+      if (exists(name)) {
+        skippedNames.push(name);
+        return;
+      }
+      const type = t.type === 'penalty' ? 'penalty' : 'earn';
+      tasks.push({
+        id: this._uid(),
+        name,
+        icon: t.icon || (type === 'penalty' ? '⚠️' : '🧹'),
+        amount: parseFloat(t.amount) || 0,
+        type,
+        category: t.category || '日常清洁',
+        createdAt: this._nowISO(),
+      });
+      addedNames.push(name);
+    });
+
+    if (addedNames.length > 0) this._write(this.KEYS.TASKS, tasks);
+    return { added: addedNames.length, skipped: skippedNames.length, addedNames, skippedNames };
+  },
+
   // ==================== 基础零花钱 / 必完成项 ====================
 
-  getBasicTasks() {
+  // 原始读取：内部读写用（保留历史遗留项，避免写操作意外丢数据）
+  _readBasicTasks() {
     return this._read(this.KEYS.BASIC_TASKS);
+  },
+
+  // 对外读取：过滤历史兼容项「💵 每日基础零花钱」
+  // （该"虚拟任务"已被 settings.dailyBaseAmount 统一金额取代，若不过滤会在必做清单里重复出现、badge 分母虚高）
+  getBasicTasks() {
+    return this._readBasicTasks()
+      .filter(t => !(t.name === '每日基础零花钱' && t.icon === '💵'));
   },
 
   getBasicTask(id) {
     return this.getBasicTasks().find(t => t.id === id) || null;
   },
 
-  addBasicTask({ name, icon, amount = 0.5 }) {
-    const tasks = this.getBasicTasks();
+  // 新增必做任务（必做清单：本身不再携带金额；金额统一为 settings.dailyBaseAmount）
+  addBasicTask({ name, icon, amount = 0 }) {
+    const tasks = this._readBasicTasks();
     const task = {
       id: this._uid(),
       name: name.trim(),
       icon: icon || '✅',
-      amount: Math.max(0, parseFloat(amount) || 0),
       createdAt: this._nowISO(),
     };
+    // amount 仅保留兼容（历史数据可能带，新 UI 不再写入）
+    if (amount !== undefined && amount !== 0) task.amount = amount;
     tasks.push(task);
     this._write(this.KEYS.BASIC_TASKS, tasks);
     return task;
   },
 
   updateBasicTask(id, updates) {
-    const tasks = this.getBasicTasks();
+    const tasks = this._readBasicTasks();
     const idx = tasks.findIndex(t => t.id === id);
     if (idx === -1) return null;
     tasks[idx] = { ...tasks[idx], ...updates };
@@ -248,7 +347,7 @@ const Store = {
   },
 
   deleteBasicTask(id) {
-    const tasks = this.getBasicTasks().filter(t => t.id !== id);
+    const tasks = this._readBasicTasks().filter(t => t.id !== id);
     this._write(this.KEYS.BASIC_TASKS, tasks);
     return true;
   },
@@ -257,7 +356,7 @@ const Store = {
    * 标记基础任务完成（按天重置）
    */
   toggleBasicTaskThisWeek(id, memberId) {
-    const tasks = this.getBasicTasks();
+    const tasks = this._readBasicTasks();
     const idx = tasks.findIndex(t => t.id === id);
     if (idx === -1) return null;
 
@@ -298,9 +397,10 @@ const Store = {
 
   /**
    * 领取今日基础零花钱（每日一次）
-   * 金额 = 所有基础任务的 amount 之和（全部完成才可领取）
+   * 完成全部必做任务后领取 settings.dailyBaseAmount（统一金额，与各必做任务金额无关）
    */
   claimBasicAllowance(memberId) {
+    if (!memberId) return { error: '请先选择成员' };
     const progress = this.getBasicTaskProgress(memberId);
     if (progress.total === 0 || !progress.allDone) {
       return { error: '今天的必做任务还没全部完成' };
@@ -315,8 +415,8 @@ const Store = {
     );
     if (alreadyClaimed) return { error: '今日基础零花钱已领取' };
 
-    // 金额 = 所有基础任务 amount 之和
-    const totalAmount = this.getBasicTasks().reduce((sum, t) => sum + (t.amount || 0), 0);
+    // 金额 = settings.dailyBaseAmount（完成全部必做任务后统一领取，与各任务金额无关）
+    const totalAmount = this.getDailyBaseAmount();
 
     const records = this.getRecords();
     const record = {
@@ -366,21 +466,32 @@ const Store = {
       taskName: task ? task.name : '未知任务',
       taskIcon: task ? task.icon : '❓',
       amount: task ? task.amount : 0,
-      recordType: task ? task.type : 'earn',
+      // 任务 type 缺失（旧数据无 type 字段）时兜底为 earn，否则记录不计入打卡日历/统计/streak
+      recordType: (task && task.type) || 'earn',
       date: this._todayStr(),
       timestamp: Date.now(),
       note: (note || '').trim(),
     };
     records.push(record);
     this._write(this.KEYS.RECORDS, records);
-    // 更新连续打卡
-    this._updateStreak(memberId);
+    // 打卡计数口径：只有赚钱任务打卡（earn）才算打卡；扣款任务（penalty）不触发连续打卡
+    if (record.recordType === 'earn') {
+      this._updateStreak(memberId);
+    }
     return record;
   },
 
   deleteRecord(id) {
-    const records = this.getRecords().filter(r => r.id !== id);
+    const all = this.getRecords();
+    const target = all.find(r => r.id === id);
+    const records = all.filter(r => r.id !== id);
     this._write(this.KEYS.RECORDS, records);
+    // 删除的是打卡类记录（earn/basic）时，连续打卡必须按现存记录重算，
+    // 否则 streak 会虚高：首页 🔥 条显示偏大，且下次打卡会在虚高值上继续累加，
+    // 可能提前解锁 streak_3 / streak_7 / streak_30 / full_week
+    if (target && (target.recordType === 'earn' || target.recordType === 'basic')) {
+      this._rebuildStreak(target.memberId);
+    }
     return true;
   },
 
@@ -442,7 +553,8 @@ const Store = {
     if (!reward) return null;
 
     const available = this.getMemberBalance(memberId);
-    if (available < reward.amount) return { error: '余额不足' };
+    // 分级比较，避免浮点误差误拒（如余额 0.0999999... 兑换 0.1）
+    if (this._cents(available) < this._cents(reward.amount)) return { error: '余额不足' };
 
     const redemptions = this.getRedemptions();
     const redemption = {
@@ -529,9 +641,7 @@ const Store = {
   deleteWish(id) {
     const wishes = this.getWishes().filter(w => w.id !== id);
     this._write(this.KEYS.WISHES, wishes);
-    // Also delete achievements for this wish
-    const achievements = this.getWishAchievements().filter(a => a.wishId !== id);
-    this._write(this.KEYS.WISH_ACHIEVEMENTS, achievements);
+    // 保留该心愿的达成记录（消费历史）：删除心愿不撤销已扣余额，防止余额回涨
     return true;
   },
 
@@ -549,10 +659,17 @@ const Store = {
     const wish = this.getWish(wishId);
     if (!wish) return { error: '心愿不存在' };
 
-    const available = this.getMemberBalance(memberId);
-    if (available < wish.targetAmount) return { error: '余额不足，继续努力！' };
-
+    // 幂等防护：同一成员 + 同一心愿只允许达成一次
+    // （页面已过滤已达成项，这里兜底防连点/重复调用把余额重复扣掉）
     const achievements = this.getWishAchievements();
+    if (achievements.some(a => a.memberId === memberId && a.wishId === wishId)) {
+      return { error: '这个心愿已经达成过啦' };
+    }
+
+    const available = this.getMemberBalance(memberId);
+    // 分级比较，避免浮点误差误拒
+    if (this._cents(available) < this._cents(wish.targetAmount)) return { error: '余额不足，继续努力！' };
+
     const achievement = {
       id: this._uid(),
       wishId,
@@ -579,6 +696,14 @@ const Store = {
   },
 
   // ==================== 统计计算 ====================
+
+  /**
+   * 打卡次数口径：与打卡日历（getCheckinDatesByMember）严格一致——earn / basic 才算打卡，
+   * penalty（扣款）与 achievement（成就发币）都不计入。周报/月报/年报的 totalTasks 均走这里。
+   */
+  _countCheckins(records) {
+    return records.filter(r => r.recordType === 'earn' || r.recordType === 'basic').length;
+  },
 
   getMemberEarned(memberId) {
     return this.getRecordsByMember(memberId)
@@ -620,7 +745,8 @@ const Store = {
   getMemberBalance(memberId) {
     const earned = this.getRecordsByMember(memberId).reduce((sum, r) => sum + r.amount, 0);
     const spent = this.getMemberSpent(memberId);
-    return earned - spent;
+    // 四舍五入到分再返回，从源头消除浮点误差（-0.0000001 → 0）
+    return Math.round((earned - spent + Number.EPSILON) * 100) / 100;
   },
 
   getMemberMonthlyBalance(memberId, yearMonth) {
@@ -643,17 +769,20 @@ const Store = {
       penalties: this.getMemberPenalties(m.id),
       spent: this.getMemberSpent(m.id),
       balance: this.getMemberBalance(m.id),
-      taskCount: this.getRecordsByMember(m.id).filter(r => r.recordType !== 'basic').length,
+      taskCount: this.getRecordsByMember(m.id).filter(r => r.recordType === 'earn').length,
       basicProgress: this.getBasicTaskProgress(m.id),
     })).sort((a, b) => b.balance - a.balance);
   },
 
   // ==================== 连续打卡 ====================
 
-  // 打卡日历：某成员所有打过卡的日子（当天有任意收支记录即算）
+  // 打卡日历：某成员"打过卡"的日子 = 当天有赚取行为（赚钱任务打卡 earn / 领取基础零花钱 basic）
+  // 扣款任务（penalty）与系统成就奖励（achievement）不算打卡
   getCheckinDatesByMember(memberId) {
     const dates = new Set();
-    this.getRecordsByMember(memberId).forEach(r => dates.add(r.date));
+    this.getRecordsByMember(memberId)
+      .filter(r => r.recordType === 'earn' || r.recordType === 'basic')
+      .forEach(r => dates.add(r.date));
     return [...dates].sort();
   },
 
@@ -715,24 +844,63 @@ const Store = {
     return streak;
   },
 
+  // 按现存打卡记录重放，重算某成员的连续打卡（删除记录后调用）
+  // 语义与 _updateStreak 一致：相邻日 +1、断档重置为 1；bestStreak 取最长连续段
+  // 无任何打卡记录时移除该成员的 streak 条目（回到"从未打卡"状态）
+  _rebuildStreak(memberId) {
+    const dates = this.getCheckinDatesByMember(memberId); // 已排序去重
+    const streaks = this._getStreaks();
+    const idx = streaks.findIndex(s => s.memberId === memberId);
+
+    if (dates.length === 0) {
+      if (idx >= 0) {
+        streaks.splice(idx, 1);
+        this._write(this.KEYS.STREAKS, streaks);
+      }
+      return null;
+    }
+
+    let current = 1;
+    let best = 1;
+    for (let i = 1; i < dates.length; i++) {
+      const prev = new Date(dates[i - 1] + 'T00:00:00');
+      const cur = new Date(dates[i] + 'T00:00:00');
+      const diffDays = Math.round((cur - prev) / 86400000);
+      if (diffDays === 1) current += 1;
+      else current = 1;
+      if (current > best) best = current;
+    }
+
+    const entry = {
+      memberId,
+      currentStreak: current,
+      bestStreak: best,
+      lastActiveDate: dates[dates.length - 1],
+    };
+    if (idx >= 0) streaks[idx] = entry;
+    else streaks.push(entry);
+    this._write(this.KEYS.STREAKS, streaks);
+    return entry;
+  },
+
   // ==================== 成就系统 ====================
 
   ACHIEVEMENT_DEFS: [
     // 🔥 打卡类
     { id: 'streak_3',  category: 'streak',   name: '三日坚持',   icon: '🔥', desc: '连续打卡 3 天',       condition: (stats) => stats.bestStreak >= 3,  color: '#FF6B35' },
-    { id: 'streak_7',  category: 'streak',   name: '周冠军',     icon: '👑', desc: '连续打卡 7 天',       condition: (stats) => stats.bestStreak >= 7,  color: '#E8A838' },
+    { id: 'streak_7',  category: 'streak',   name: '周冠军',     icon: '👑', desc: '连续打卡 7 天',       condition: (stats) => stats.bestStreak >= 7,  color: '#E8A838', reward: 10 },
     { id: 'streak_30', category: 'streak',   name: '月度MVP',    icon: '🏆', desc: '连续打卡 30 天',      condition: (stats) => stats.bestStreak >= 30, color: '#D4AF37' },
     // 💰 财富类
     { id: 'wealth_50',  category: 'wealth',  name: '小有积蓄',   icon: '💰', desc: '累计收入 ¥50',        condition: (stats) => stats.totalEarned >= 50,  color: '#4ECDC4' },
-    { id: 'wealth_100', category: 'wealth',  name: '理财达人',   icon: '💎', desc: '累计收入 ¥100',       condition: (stats) => stats.totalEarned >= 100, color: '#22C55E' },
+    { id: 'wealth_100', category: 'wealth',  name: '理财达人',   icon: '💎', desc: '累计收入 ¥100',       condition: (stats) => stats.totalEarned >= 100, color: '#22C55E', reward: 10 },
     { id: 'wealth_500', category: 'wealth',  name: '小小富翁',   icon: '👑', desc: '累计收入 ¥500',       condition: (stats) => stats.totalEarned >= 500, color: '#F59E0B' },
     // 🧹 勤劳类
     { id: 'tasks_50',  category: 'diligent', name: '勤劳小蜜蜂', icon: '🐝', desc: '完成 50 个任务',      condition: (stats) => stats.totalTasks >= 50,   color: '#8FCACA' },
     { id: 'tasks_100', category: 'diligent', name: '家务达人',   icon: '🌟', desc: '完成 100 个任务',     condition: (stats) => stats.totalTasks >= 100,  color: '#A855F7' },
     // ⭐ 里程碑类
-    { id: 'first_task',   category: 'milestone', name: '初次打卡',   icon: '🎉', desc: '完成第一个任务',     condition: (stats) => stats.totalTasks >= 1,    color: '#FF9A8B' },
+    { id: 'first_task',   category: 'milestone', name: '初次打卡',   icon: '🎉', desc: '完成第一个任务',     condition: (stats) => stats.totalTasks >= 1,    color: '#FF9A8B', reward: 5 },
     { id: 'first_redeem', category: 'milestone', name: '首次兑换',   icon: '🎁', desc: '兑换第一个奖励',     condition: (stats) => stats.redemptionCount >= 1, color: '#FFD93D' },
-    { id: 'first_wish',   category: 'milestone', name: '梦想成真',   icon: '🌟', desc: '达成第一个心愿',     condition: (stats) => stats.wishCount >= 1,     color: '#C084FC' },
+    { id: 'first_wish',   category: 'milestone', name: '梦想成真',   icon: '🌟', desc: '达成第一个心愿',     condition: (stats) => stats.wishCount >= 1,     color: '#C084FC', reward: 10 },
     { id: 'full_week',    category: 'milestone', name: '全勤星期',   icon: '📅', desc: '连续打卡满 7 天',     condition: (stats) => stats.weekFullDone,      color: '#6BCB77' },
   ],
 
@@ -755,7 +923,7 @@ const Store = {
 
     return {
       totalEarned: records.filter(r => r.amount > 0).reduce((sum, r) => sum + r.amount, 0),
-      totalTasks: records.filter(r => r.recordType !== 'basic').length,
+      totalTasks: records.filter(r => r.recordType === 'earn').length,
       bestStreak: streak.bestStreak,
       currentStreak: streak.currentStreak,
       redemptionCount: redeems.length,
@@ -782,7 +950,12 @@ const Store = {
             unlockedAt: Date.now(),
           };
           allAchievements.push(achievement);
-          newlyUnlocked.push({ ...def, ...achievement });
+          const item = { ...def, ...achievement };
+          // 发金币成就：解锁即发放一次性奖励（写收入记录，不更新打卡 streak）
+          if (def.reward) {
+            this.addAchievementReward(memberId, def);
+          }
+          newlyUnlocked.push(item);
         }
       } catch (e) {
         console.error('成就检查失败:', def.id, e);
@@ -794,6 +967,26 @@ const Store = {
     }
 
     return newlyUnlocked;
+  },
+
+  // 成就发金币：写入一笔收入记录（recordType='achievement'，不计入任务数、不更新 streak）
+  addAchievementReward(memberId, def) {
+    const records = this.getRecords();
+    const record = {
+      id: this._uid(),
+      memberId,
+      taskId: 'ach:' + def.id,
+      taskName: `成就奖励：${def.name}`,
+      taskIcon: def.icon,
+      amount: def.reward,
+      recordType: 'achievement',
+      date: this._todayStr(),
+      timestamp: Date.now(),
+      note: '',
+    };
+    records.push(record);
+    this._write(this.KEYS.RECORDS, records);
+    return record;
   },
 
   getAllAchievements(memberId) {
@@ -816,7 +1009,7 @@ const Store = {
         ...m,
         todayEarned: myRecords.filter(r => r.amount > 0).reduce((sum, r) => sum + r.amount, 0),
         todayPenalty: myRecords.filter(r => r.amount < 0).reduce((sum, r) => sum + Math.abs(r.amount), 0),
-        todayTasks: myRecords.filter(r => r.recordType !== 'basic').length,
+        todayTasks: myRecords.filter(r => r.recordType === 'earn').length,
       };
     });
   },
@@ -827,9 +1020,10 @@ const Store = {
     const yearMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
     const members = this.getMembers();
     const tasks = this.getTasks();
+    const allRecords = this.getRecords();
 
     const taskStats = tasks.map(t => {
-      const records = this.getRecords().filter(r => r.taskId === t.id && r.date.startsWith(yearMonth));
+      const records = allRecords.filter(r => r.taskId === t.id && r.date.startsWith(yearMonth));
       return {
         ...t,
         count: records.length,
@@ -858,7 +1052,8 @@ const Store = {
       totalEarned: memberStats.reduce((sum, m) => sum + m.earned, 0),
       totalPenalty: memberStats.reduce((sum, m) => sum + m.penalty, 0),
       totalSpent: memberStats.reduce((sum, m) => sum + m.spent, 0),
-      totalTasks: taskStats.reduce((sum, t) => sum + t.count, 0),
+      // 打卡次数：只计 earn/basic（与打卡日历一致），不含 penalty / achievement
+      totalTasks: this._countCheckins(allRecords.filter(r => r.date.startsWith(yearMonth))),
       netIncome: memberStats.reduce((sum, m) => sum + m.balance, 0),
     };
   },
@@ -905,7 +1100,8 @@ const Store = {
       totalEarned: memberStats.reduce((sum, m) => sum + m.earned, 0),
       totalPenalty: memberStats.reduce((sum, m) => sum + m.penalty, 0),
       totalSpent: memberStats.reduce((sum, m) => sum + m.spent, 0),
-      totalTasks: taskStats.reduce((sum, t) => sum + t.count, 0),
+      // 打卡次数：只计 earn/basic（与打卡日历一致），不含 penalty / achievement
+      totalTasks: this._countCheckins(records),
       netIncome: memberStats.reduce((sum, m) => sum + m.balance, 0),
     };
   },
@@ -916,9 +1112,10 @@ const Store = {
     const members = this.getMembers();
     const tasks = this.getTasks();
     const prefix = `${year}-`;
+    const allRecords = this.getRecords();
 
     const taskStats = tasks.map(t => {
-      const records = this.getRecords().filter(r => r.taskId === t.id && r.date.startsWith(prefix));
+      const records = allRecords.filter(r => r.taskId === t.id && r.date.startsWith(prefix));
       return { ...t, count: records.length, totalAmount: records.reduce((sum, r) => sum + r.amount, 0) };
     }).sort((a, b) => b.count - a.count);
 
@@ -942,7 +1139,8 @@ const Store = {
       totalEarned: memberStats.reduce((sum, m) => sum + m.earned, 0),
       totalPenalty: memberStats.reduce((sum, m) => sum + m.penalty, 0),
       totalSpent: memberStats.reduce((sum, m) => sum + m.spent, 0),
-      totalTasks: taskStats.reduce((sum, t) => sum + t.count, 0),
+      // 打卡次数：只计 earn/basic（与打卡日历一致），不含 penalty / achievement
+      totalTasks: this._countCheckins(allRecords.filter(r => r.date.startsWith(prefix))),
       netIncome: memberStats.reduce((sum, m) => sum + m.balance, 0),
     };
   },
@@ -974,52 +1172,48 @@ const Store = {
     return this.getMonthStats(0);
   },
 
-  // ==================== 数据导入导出 ====================
+  // ==================== 家长模式（本地 4 位数字密码） ====================
+  // 说明：纯本地存储，无找回机制——卸载重装即重置（"防君子不防小人"）
 
-  exportAll() {
-    return {
-      version: '2.0',
-      exportedAt: this._nowISO(),
-      data: {
-        members: this.getMembers(),
-        tasks: this.getTasks(),
-        basicTasks: this.getBasicTasks(),
-        records: this.getRecords(),
-        rewards: this.getRewards(),
-        redemptions: this.getRedemptions(),
-        wishes: this.getWishes(),
-        wishAchievements: this.getWishAchievements(),
-        settings: this.getSettings(),
-        streaks: this._getStreaks(),
-        achievements: this._getAchievements(),
-      },
-    };
+  setParentPassword(pwd) {
+    const v = String(pwd || '').trim();
+    if (!/^\d{4}$/.test(v)) return false;
+    return this._write(this.KEYS.PARENT_PASSWORD, v);
   },
 
-  importAll(jsonData) {
+  hasParentPassword() {
+    const v = this._read(this.KEYS.PARENT_PASSWORD);
+    return typeof v === 'string' && /^\d{4}$/.test(v);
+  },
+
+  verifyParentPassword(pwd) {
+    return this._read(this.KEYS.PARENT_PASSWORD) === String(pwd || '');
+  },
+
+  clearParentPassword() {
     try {
-      const parsed = typeof jsonData === 'string' ? JSON.parse(jsonData) : jsonData;
-      const data = parsed.data || parsed;
-      if (data.members) this._write(this.KEYS.MEMBERS, data.members);
-      if (data.tasks) this._write(this.KEYS.TASKS, data.tasks);
-      if (data.basicTasks) this._write(this.KEYS.BASIC_TASKS, data.basicTasks);
-      if (data.records) this._write(this.KEYS.RECORDS, data.records);
-      if (data.rewards) this._write(this.KEYS.REWARDS, data.rewards);
-      if (data.redemptions) this._write(this.KEYS.REDEMPTIONS, data.redemptions);
-      if (data.wishes) this._write(this.KEYS.WISHES, data.wishes);
-      if (data.wishAchievements) this._write(this.KEYS.WISH_ACHIEVEMENTS, data.wishAchievements);
-      if (data.settings) wx.setStorageSync(this.KEYS.SETTINGS, data.settings);
-      if (data.streaks) this._write(this.KEYS.STREAKS, data.streaks);
-      if (data.achievements) this._write(this.KEYS.ACHIEVEMENTS, data.achievements);
+      wx.removeStorageSync(this.KEYS.PARENT_PASSWORD);
       return true;
     } catch (e) {
-      console.error('导入数据失败:', e);
+      console.error('清除家长密码失败:', e);
       return false;
     }
   },
 
   clearAll() {
     Object.values(this.KEYS).forEach(key => wx.removeStorageSync(key));
+  },
+
+  // 清除所有历史记录（打卡/收支流水/兑换/心愿达成/成就解锁/连续打卡），保留成员与各项配置、家长密码
+  // 用途：系统维护 → 清除所有记录（余额将随记录清零，重新开始记账）
+  clearAllRecords() {
+    [
+      this.KEYS.RECORDS,
+      this.KEYS.REDEMPTIONS,
+      this.KEYS.WISH_ACHIEVEMENTS,
+      this.KEYS.STREAKS,
+      this.KEYS.ACHIEVEMENTS,
+    ].forEach(key => wx.removeStorageSync(key));
   },
 
   isEmpty() {
@@ -1045,39 +1239,21 @@ const Store = {
     // 已有内容则跳过，避免重复
     if (this.getTasks().length > 0 || this.getBasicTasks().length > 0) return;
 
-    // 基础零花钱 / 必完成项（每项独立金额，全部完成才可领取）
-    this.addBasicTask({ name: '7:00起床 22:30前睡觉', icon: '🌙', amount: 1 });
-    this.addBasicTask({ name: '整理自己地盘', icon: '🧸', amount: 0.5 });
-    this.addBasicTask({ name: '手洗袜子/内裤', icon: '🧦', amount: 0.5 });
-    this.addBasicTask({ name: '饭前摆桌 饭后收碗', icon: '🍽️', amount: 0.5 });
-    this.addBasicTask({ name: '按时刷牙洗脸', icon: '🪥', amount: 0.5 });
+    // 基础零花钱 / 必完成项（初始两项：不设各自金额；完成全部后统一领取 settings.dailyBaseAmount）
+    BASIC_TEMPLATES.filter(t => t.preset).forEach(t => {
+      this.addBasicTask({ name: t.name, icon: t.icon });
+    });
 
-    // 赚钱家务（按 7 大分类）
-    this.addTask({ name: '倒垃圾', icon: '🗑️', amount: 1, category: '日常清洁' });
-    this.addTask({ name: '擦桌子', icon: '🧽', amount: 1, category: '日常清洁' });
-    this.addTask({ name: '套垃圾袋/清下水', icon: '🚰', amount: 0.5, category: '日常清洁' });
-    this.addTask({ name: '整理沙发', icon: '🛋️', amount: 0.5, category: '日常清洁' });
-    this.addTask({ name: '扫地', icon: '🧹', amount: 1.5, category: '日常清洁' });
-    this.addTask({ name: '铺床', icon: '🛏️', amount: 2, category: '日常清洁' });
-    this.addTask({ name: '洗碗', icon: '🍽️', amount: 2, category: '厨房餐饮' });
-    this.addTask({ name: '帮厨', icon: '🥬', amount: 1.5, category: '厨房餐饮' });
-    this.addTask({ name: '叠/收衣物', icon: '👕', amount: 0.1, category: '洗衣收纳' });
-    this.addTask({ name: '洗鞋（小孩）', icon: '👟', amount: 2.5, category: '洗衣收纳' });
-    this.addTask({ name: '洗鞋（大人）', icon: '👟', amount: 5, category: '洗衣收纳' });
-    this.addTask({ name: '浇花', icon: '🌿', amount: 0.5, category: '宠物绿植' });
-    this.addTask({ name: '铲屎', icon: '🐱', amount: 5, category: '宠物绿植' });
-    this.addTask({ name: '喂猫', icon: '🐟', amount: 1.5, category: '宠物绿植' });
-    this.addTask({ name: '自主打卡', icon: '✅', amount: 1, category: '带娃&家务' });
-
-    // 扣款项目（全部归"坏习惯"）
-    this.addTask({ name: '说脏话/不礼貌', icon: '🤐', amount: -2, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '尿出马桶', icon: '🚽', amount: -1.5, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '作业不认真', icon: '✏️', amount: -2, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '乱发脾气', icon: '😤', amount: -1.5, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '玩具/衣物乱丢', icon: '🧸', amount: -2, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '迟到（磨蹭）', icon: '⏰', amount: -3, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '无故打猫', icon: '🙀', amount: -2.5, type: 'penalty', category: '坏习惯' });
-    this.addTask({ name: '多次呼唤不回应', icon: '📢', amount: -1, type: 'penalty', category: '坏习惯' });
+    // 赚钱家务 + 扣款项目（数据源：utils/task-templates.js，与「📚 模板库」同源）
+    TASK_TEMPLATES.filter(t => t.preset).forEach(t => {
+      this.addTask({
+        name: t.name,
+        icon: t.icon,
+        amount: t.amount,
+        type: t.type || 'earn',
+        category: t.category,
+      });
+    });
 
     // 奖励商店
     this.addReward({ name: '看动画片半小时', icon: '📺', amount: 5, description: '5元/半小时，按半小时累加' });
@@ -1092,16 +1268,84 @@ const Store = {
     return this._read(this.KEYS.FEEDBACKS);
   },
 
-  addFeedback({ content }) {
+  addFeedback({ content, contact }) {
     const feedbacks = this.getFeedbacks();
     const feedback = {
       id: this._uid(),
       content: (content || '').trim(),
+      contact: (contact || '').trim(),
       createdAt: this._nowISO(),
     };
     feedbacks.push(feedback);
     this._write(this.KEYS.FEEDBACKS, feedbacks);
     return feedback;
+  },
+
+  // ==================== 作者回复的已读记录（启动提醒用） ====================
+
+  /**
+   * 回复标识：反馈 id + 回复时间（同一条反馈被再次回复时时间会变，可重新提醒）
+   */
+  feedbackReplyKey(feedback) {
+    const f = feedback || {};
+    return `${f.id}|${f.replyTime || 'na'}`;
+  },
+
+  getSeenFeedbackKeys() {
+    return this._read(this.KEYS.FEEDBACK_SEEN);
+  },
+
+  // 标记一批回复为已读（去重、保留最近 200 条，避免无限增长）
+  markFeedbacksSeen(keys) {
+    const list = Array.isArray(keys) ? keys.filter(Boolean) : [];
+    if (list.length === 0) return 0;
+    const merged = this.getSeenFeedbackKeys().concat(list);
+    const unique = [];
+    merged.forEach(k => { if (String(k) && unique.indexOf(k) === -1) unique.push(String(k)); });
+    const capped = unique.slice(-200);
+    this._write(this.KEYS.FEEDBACK_SEEN, capped);
+    return capped.length;
+  },
+
+  // 上次云端检查时间（毫秒）；无记录返回 0
+  getFeedbackCheckAt() {
+    try {
+      const raw = wx.getStorageSync(this.KEYS.FEEDBACK_CHECK_AT);
+      const n = Number(raw);
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (e) {
+      return 0;
+    }
+  },
+
+  setFeedbackCheckAt(ts) {
+    try {
+      wx.setStorageSync(this.KEYS.FEEDBACK_CHECK_AT, Number(ts) || Date.now());
+      return true;
+    } catch (e) {
+      return false;
+    }
+  },
+
+  // 待提示的未读回复数（首页横幅用；查看反馈列表后清零）
+  getFeedbackNotice() {
+    try {
+      const n = Number(wx.getStorageSync(this.KEYS.FEEDBACK_NOTICE));
+      return Number.isFinite(n) && n > 0 ? n : 0;
+    } catch (e) {
+      return 0;
+    }
+  },
+
+  setFeedbackNotice(count) {
+    try {
+      const n = Number(count) || 0;
+      if (n > 0) wx.setStorageSync(this.KEYS.FEEDBACK_NOTICE, n);
+      else wx.removeStorageSync(this.KEYS.FEEDBACK_NOTICE);
+      return true;
+    } catch (e) {
+      return false;
+    }
   },
 };
 

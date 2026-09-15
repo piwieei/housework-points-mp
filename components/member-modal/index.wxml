@@ -1,4 +1,6 @@
-<view wx:if="{{show}}" class="mm-overlay" catchtouchmove="noop" bindtap="onClose">
+<view wx:if="{{show}}" class="mm-overlay" bindtap="onClose">
+  <!-- 禁背后滚动层：必须是面板的兄弟节点（挂祖先会把弹窗内滚动一起锁死） -->
+  <view class="mm-blocker" catchtouchmove="noop"></view>
   <view class="mm-modal" catchtap="noop">
 
     <!-- 头部 -->
@@ -7,7 +9,7 @@
       <view class="mm-close" hover-class="btn-pressed" bindtap="onClose">✕</view>
     </view>
 
-    <view class="mm-body">
+    <scroll-view class="mm-body" scroll-y="true">
 
       <!-- 大头像 + 📷 角标（点击选图） -->
       <view class="mm-avatar-wrap">
@@ -32,7 +34,7 @@
         />
       </view>
 
-    </view>
+    </scroll-view>
 
     <!-- 底部单按钮（居中） -->
     <view class="mm-footer">

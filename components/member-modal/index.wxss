@@ -19,12 +19,24 @@
   background: #FFFFFF;
   width: 100%;
   max-width: 620rpx;
+  max-height: calc(100vh - 80rpx);   /* 不超过蒙层可用高度（蒙层上下各留 40rpx） */
   border: 3px solid #1A1A1A;
   border-radius: 24rpx;
   box-shadow: 8rpx 8rpx 0 #1A1A1A;
   display: flex;
   flex-direction: column;
   overflow: hidden;
+}
+
+/* 遮罩禁滚动层：必须是面板的【兄弟】节点，不能挂在面板祖先上，
+   否则 catchtouchmove 会连弹窗内滚动一起锁死（2026-09-14） */
+.mm-blocker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  margin: -40rpx;    /* 绝对定位参考的是 padding box，负 margin 撑到蒙层边缘，避免四周留 40rpx 漏网 */
 }
 
 /* ===== 头部 ===== */
@@ -34,7 +46,9 @@
   justify-content: space-between;
   padding: 24rpx 28rpx;
   border-bottom: 3px solid #1A1A1A;
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：标题栏高度必须稳定 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上 */
 }
 
 .mm-title {
@@ -56,14 +70,18 @@
   border: 3rpx solid #1A1A1A;
 }
 
-/* ===== 内容 ===== */
+/* ⚠️ 配在 <scroll-view scroll-y="true"> 上使用：真机 view + overflow 不可滚动，
+   且 scroll-view 必须有「确定高度」才有滚动区。 */
 .mm-body {
-  flex: 1;                /* 占满 header + footer 之间的剩余空间 */
+  flex: 1 1 auto;         /* 占满 header + footer 之间的剩余空间（父级高度确定时） */
   min-height: 0;          /* flex item 必须 min-height:0 才可收缩 */
+  max-height: calc(100vh - 440rpx);   /* ★ 确定高度：扣掉蒙层留白(80rpx) + header(≈110rpx)
+                                         + footer(≈190rpx) ≈ 380rpx，再留字体放大余量。
+                                         预留必须大于实际之和，否则会被 .mm-modal 的
+                                         overflow:hidden 从底部裁掉保存按钮。 */
   padding: 32rpx 28rpx;
   box-sizing: border-box;
   width: 100%;
-  overflow-y: auto;       /* CSS 滚动（普通 view，scroll-view 组件 flex 高度不可靠） */
   -webkit-overflow-scrolling: touch;
 }
 
@@ -150,7 +168,9 @@
 
 /* ===== 底部单按钮（居中） ===== */
 .mm-footer {
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：底部按钮必须完整可见 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上，绝不被表单内容遮挡 */
   display: flex;
   justify-content: center;
   padding: 24rpx 28rpx calc(24rpx + env(safe-area-inset-bottom));

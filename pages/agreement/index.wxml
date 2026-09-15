@@ -1,0 +1,97 @@
+<view class="agreement-page">
+
+  <!-- 顶部 Tab 切换 -->
+  <view class="ag-tabs">
+    <view
+      class="ag-tab {{activeTab === 'user' ? 'active' : ''}}"
+      data-tab="user"
+      bindtap="onSwitchTab"
+    >用户协议</view>
+    <view
+      class="ag-tab {{activeTab === 'privacy' ? 'active' : ''}}"
+      data-tab="privacy"
+      bindtap="onSwitchTab"
+    >隐私政策</view>
+  </view>
+
+  <!-- 用户协议 -->
+  <scroll-view scroll-y class="ag-body" wx:if="{{activeTab === 'user'}}">
+    <view class="ag-card">
+      <view class="ag-title">家务打卡小达人 用户协议</view>
+      <view class="ag-meta">更新日期：2026年9月2日　生效日期：2026年9月2日</view>
+
+      <view class="ag-p">欢迎使用「家务打卡小达人」（以下简称"本应用"）。在使用本应用前，请仔细阅读本协议的全部内容。您开始使用本应用，即视为您已阅读并同意本协议的全部条款。</view>
+
+      <view class="ag-h">一、服务说明</view>
+      <view class="ag-p">本应用是一款家庭零花钱管理工具，用于记录家庭成员的任务打卡、零花钱收支、心愿与奖励兑换等数据，帮助家庭建立"劳动换报酬"的激励习惯。</view>
+
+      <view class="ag-h">二、家庭与成员管理</view>
+      <view class="ag-p">2.1 您可以在本应用内创建家庭并添加成员（如孩子、家长），为成员设置昵称与头像。</view>
+      <view class="ag-p">2.2 家庭创建者负责维护成员信息。您应确保添加成员前已取得该成员本人或其监护人的同意。</view>
+
+      <view class="ag-h">三、任务、积分与兑换规则</view>
+      <view class="ag-p">3.1 任务分为赚钱任务与扣款任务，完成任务后按设定金额增减对应成员的零花钱余额。</view>
+      <view class="ag-p">3.2 达成心愿或兑换奖励将从成员余额中扣除相应金额；余额不足时将无法操作。</view>
+      <view class="ag-p">3.3 扣款任务完成后，可在当日动态中撤销该记录，撤销后余额将退回。</view>
+      <view class="ag-p">3.4 具体规则以应用内实际功能为准，家庭创建者可自行调整任务与奖励设置。</view>
+
+      <view class="ag-h">四、用户行为规范</view>
+      <view class="ag-p">您承诺不利用本应用从事任何违反法律法规、损害他人合法权益的行为，包括但不限于：恶意篡改数据、传播违法信息、干扰应用正常运行等。</view>
+
+      <view class="ag-h">五、数据存储说明</view>
+      <view class="ag-p">5.1 本应用所有数据（包括成员信息、任务记录、余额、心愿与兑换记录等）均仅保存在您的设备本地，不会上传至任何服务器。</view>
+      <view class="ag-p">5.2 清除应用缓存或卸载应用将导致本地数据丢失，请您知悉并提前做好记录。</view>
+
+      <view class="ag-h">六、免责声明</view>
+      <view class="ag-p">6.1 本应用仅提供工具性记录功能，家庭内部的任务设定、金额标准与奖惩决策由家庭成员自行负责。</view>
+      <view class="ag-p">6.2 因设备故障、系统更新或用户操作不当导致的数据丢失，本应用不承担赔偿责任。</view>
+
+      <view class="ag-h">七、协议变更</view>
+      <view class="ag-p">我们可能适时修订本协议，修订后的协议将在应用内公布。若您不同意变更内容，请停止使用本应用；继续使用即视为接受修订后的协议。</view>
+
+      <view class="ag-h">八、联系我们</view>
+      <view class="ag-p">如您对本协议有任何疑问，可通过"我的-用户反馈"页面与我们联系。</view>
+    </view>
+    <view class="ag-bottom-space"></view>
+  </scroll-view>
+
+  <!-- 隐私政策 -->
+  <scroll-view scroll-y class="ag-body" wx:if="{{activeTab === 'privacy'}}">
+    <view class="ag-card">
+      <view class="ag-title">家务打卡小达人 隐私政策</view>
+      <view class="ag-meta">更新日期：2026年9月2日　生效日期：2026年9月2日</view>
+
+      <view class="ag-p">本应用深知个人信息对您的重要性，并会尽全力保护您的个人信息安全。本政策将帮助您了解我们如何收集、使用、存储和保护您的信息。</view>
+
+      <view class="ag-h">一、我们收集的信息</view>
+      <view class="ag-p">1.1 头像与昵称：您为家庭成员设置的昵称与头像图片，用于在应用内展示与区分成员。</view>
+      <view class="ag-p">1.2 使用记录：任务打卡记录、零花钱收支、心愿与兑换记录、成就与连续打卡数据等，用于向您提供核心功能。</view>
+
+      <view class="ag-h">二、信息的存储方式</view>
+      <view class="ag-p">2.1 本应用采用纯本地存储方案，上述所有信息仅保存在您的设备本地（微信小程序本地缓存），我们不会将任何信息上传至服务器。</view>
+      <view class="ag-p">2.2 由于数据仅存于本地，更换设备或清除缓存后数据将无法恢复，请您知悉。</view>
+
+      <view class="ag-h">三、信息的共享与披露</view>
+      <view class="ag-p">3.1 本应用不接入任何第三方统计、广告或推送 SDK，不会向任何第三方共享、出售或转让您的信息。</view>
+      <view class="ag-p">3.2 仅在法律法规要求、或为保护人身财产安全所必需的情况下，我们才可能依法对外提供相关信息。</view>
+
+      <view class="ag-h">四、儿童个人信息保护</view>
+      <view class="ag-p">4.1 本应用面向家庭场景，可能涉及儿童（不满十四周岁的未成年人）使用。我们非常重视儿童个人信息的保护。</view>
+      <view class="ag-p">4.2 我们不会主动收集儿童的个人敏感信息；应用内记录的均为家长在家庭管理功能中主动设置的数据。</view>
+      <view class="ag-p">4.3 请家长在儿童使用本应用时进行陪同与监督，并妥善保管设置权限。若您认为我们无意中收集了不应收集的儿童信息，请通过"我的-用户反馈"联系我们，我们将及时处理。</view>
+
+      <view class="ag-h">五、您的权利</view>
+      <view class="ag-p">5.1 查询与修改：您可以在应用内随时查看和修改家庭成员信息、任务与奖励设置。</view>
+      <view class="ag-p">5.2 删除：您可以删除成员、任务、记录等数据，删除后相应数据将从本地清除。</view>
+      <view class="ag-p">5.3 清除：您可以删除成员、任务、记录等数据，或通过"重置系统"功能清除本机全部本地数据。</view>
+
+      <view class="ag-h">六、政策的更新</view>
+      <view class="ag-p">我们可能适时修订本政策，修订后将在应用内公布。重大变更我们会通过更显著的方式提示您。</view>
+
+      <view class="ag-h">七、联系我们</view>
+      <view class="ag-p">如您对本隐私政策有任何疑问、意见或建议，可通过"我的-用户反馈"页面与我们联系，我们将在收到反馈后尽快回复。</view>
+    </view>
+    <view class="ag-bottom-space"></view>
+  </scroll-view>
+
+</view>

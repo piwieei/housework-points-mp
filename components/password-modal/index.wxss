@@ -1,0 +1,128 @@
+/* 家长密码弹窗：白卡 + 2px 黑边 + 8rpx 硬阴影 + 24rpx 圆角（与项目弹窗统一） */
+.pm-overlay {
+  position: fixed;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(26, 26, 26, 0.55);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.pm-card {
+  width: 560rpx;
+  background: #FFFFFF;
+  border: 3px solid #1A1A1A;
+  border-radius: 24rpx;
+  box-shadow: 8rpx 8rpx 0 rgba(26, 26, 26, 0.9);
+  padding: 32rpx 32rpx 28rpx;
+  box-sizing: border-box;
+}
+
+.pm-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  text-align: center;
+  margin-bottom: 28rpx;
+}
+
+.pm-dots {
+  display: flex;
+  justify-content: center;
+  gap: 24rpx;
+  margin-bottom: 32rpx;
+}
+
+.pm-dot {
+  width: 28rpx;
+  height: 28rpx;
+  border-radius: 50%;
+  border: 3px solid #1A1A1A;
+  background: #FFFFFF;
+}
+
+.pm-dot.filled {
+  background: #FF8A3D;
+}
+
+.pm-keyboard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.pm-key {
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  background: #F3F4F6;
+  border: 3px solid #1A1A1A;
+  border-radius: 16rpx;
+  box-shadow: 4rpx 4rpx 0 rgba(26, 26, 26, 0.8);
+}
+
+.pm-key-pressed {
+  transform: translate(3rpx, 3rpx);
+  box-shadow: 1rpx 1rpx 0 rgba(26, 26, 26, 0.8);
+}
+
+.pm-key-empty {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.pm-key-del {
+  font-size: 32rpx;
+  background: #FFE8D6;
+}
+
+.pm-cancel {
+  height: 76rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  background: #F3F4F6;
+  border: 3px solid #1A1A1A;
+  border-radius: 16rpx;
+}
+
+/* 忘记密码入口（仅 verify 模式显示） */
+.pm-forgot {
+  margin: 0 auto 16rpx;
+  padding: 4rpx 12rpx;
+  display: block;
+  width: fit-content;
+  font-size: 24rpx;
+  color: #888780;
+  text-decoration: underline;
+}
+
+.pm-forgot-pressed {
+  opacity: 0.6;
+}
+
+/* 密码错误抖动 */
+.pm-shake {
+  animation: pm-shake 0.4s ease-in-out;
+}
+
+@keyframes pm-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-12rpx); }
+  40% { transform: translateX(12rpx); }
+  60% { transform: translateX(-8rpx); }
+  80% { transform: translateX(8rpx); }
+}

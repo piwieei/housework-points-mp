@@ -1,0 +1,6 @@
+{
+  "navigationBarTitleText": "家长周报",
+  "usingComponents": {
+    "member-avatar": "/components/member-avatar/index"
+  }
+}

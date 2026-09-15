@@ -1,13 +1,16 @@
 const Store = require('../../utils/store.js');
+const Privacy = require('../../utils/privacy.js');
 
 Page({
   data: {
     step: 1,
     members: [],
-    baseAmount: '2',
     formName: '',
-    avatar: '',
+    // 默认头像与保存兜底保持一致（不选图时：预览所见即保存所得，不再出现 ❓ → 👤 的跳变）
+    avatar: '👤',
     avatarFile: '',
+    // 从好友分享卡片进入 → 欢迎页多一行推荐说明
+    fromShare: false,
   },
 
   onLoad() {
@@ -16,8 +19,8 @@ Page({
       wx.switchTab({ url: '/pages/home/index' });
       return;
     }
-    // 初始基础零花钱沿用设置值
-    this.setData({ baseAmount: String(Store.getSettings().weeklyBaseAmount) });
+    const app = getApp();
+    this.setData({ fromShare: !!(app && app.globalData && app.globalData.fromShare) });
     this.refreshMembers();
   },
 
@@ -41,8 +44,6 @@ Page({
 
   // ============ Step 2 表单 ============
 
-  onBaseAmount(e) { this.setData({ baseAmount: e.detail.value }); },
-
   onName(e) { this.setData({ formName: e.detail.value }); },
 
   // 大头像点击 → 相册/拍照选图（与 member-modal 逻辑一致）
@@ -57,7 +58,11 @@ Page({
         if (!tempPath) return;
         this.setData({ avatarFile: tempPath });
       },
-      fail: () => {},
+      // 「相册」是隐私接口：未声明时 chooseMedia 会静默失败，必须显性提示
+      fail: (err) => {
+        console.error('chooseMedia 失败', err);
+        Privacy.alertIfNeeded(err, 'chooseMedia', '从相册选择头像');
+      },
     });
   },
 
@@ -101,7 +106,7 @@ Page({
     Store.setSelectedMemberId(Store.getMembers()[Store.getMembers().length - 1].id);
     this.refreshMembers();
     // 清空表单，准备下一位成员
-    this.setData({ formName: '', avatar: '', avatarFile: '' });
+    this.setData({ formName: '', avatar: '👤', avatarFile: '' });
     wx.showToast({ title: `已添加「${data.name}」`, icon: 'none' });
   },
 
@@ -109,11 +114,6 @@ Page({
     if (this.data.members.length === 0) {
       wx.showToast({ title: '请先添加至少一位成员', icon: 'none' });
       return;
-    }
-    // 保存基础零花钱设置
-    const v = parseFloat(this.data.baseAmount);
-    if (!isNaN(v) && v > 0) {
-      Store.updateSettings({ weeklyBaseAmount: v });
     }
     this.setData({ step: 3 });
   },

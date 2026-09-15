@@ -64,6 +64,15 @@
   position: relative;
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.12);
   box-sizing: border-box;
+  overflow: hidden;        /* 兜底：滚动区高度异常时内容也不会溢出卡片盖住 footer */
+}
+/* 遮罩禁滚动层（兄弟节点，不能在滚动区祖先链上，否则 catchtouchmove 会锁死内部滚动） */
+.modal-scroll-blocker {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+  bottom: 0;
 }
 .modal-header {
   display: flex;
@@ -71,7 +80,9 @@
   justify-content: space-between;
   padding: 14px 18px;
   border-bottom: 2px solid #1A1A1A;
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：标题栏高度必须稳定 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上 */
 }
 .modal-title { font-size: 16px; font-weight: 800; color: #1A1A1A; }
 .modal-close {
@@ -86,17 +97,23 @@
   background: #F3F4F6;
   border: 2px solid #1A1A1A;
 }
+/* ⚠️ 配在 <scroll-view scroll-y="true"> 上使用：真机 view + overflow 不可滚动，
+   且 scroll-view 必须有「确定高度」才有滚动区（详见 app.wxss 注释）。 */
 .modal-body {
   padding: 16px 18px;
   width: 100%;
   box-sizing: border-box;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: 0;
-  overflow-y: auto;
+  max-height: calc(88vh - 250px);   /* ★ 确定高度：88vh 扣掉 header(66) + footer(≈149)，
+                                       并留字体放大余量（预留值必须大于两者实际之和，
+                                       否则会被 .modal 的 overflow:hidden 从底部裁掉底部按钮） */
   -webkit-overflow-scrolling: touch;
 }
 .modal-footer {
-  flex-shrink: 0;
+  flex-shrink: 0;         /* 永不压缩：底部按钮必须完整可见 */
+  position: relative;
+  z-index: 2;             /* 永远盖在滚动内容之上，绝不被列表遮挡 */
   padding: 12px 18px calc(12px + 50px + env(safe-area-inset-bottom));
   border-top: 2px solid #1A1A1A;
   background: #FFFFFF;

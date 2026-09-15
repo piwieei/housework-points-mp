@@ -238,3 +238,17 @@
   line-height: 1.7;
   margin-bottom: 20px;
 }
+
+/* 分享来源提示（从好友卡片进入时显示） */
+.welcome-share-tip {
+  margin: -12px 0 20px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.7;
+  color: #1A1A1A;
+  background: #FFF7DB;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+}

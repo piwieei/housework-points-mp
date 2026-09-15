@@ -93,10 +93,17 @@
       <text class="pf-menu-arrow">›</text>
     </view>
 
-    <!-- 设置 -->
-    <view class="pf-menu-item" hover-class="item-pressed" data-type="settings" bindtap="onGoDetail">
-      <text class="pf-menu-icon">⚙️</text>
-      <text class="pf-menu-label">设置</text>
+    <!-- 家长周报 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="weekly" bindtap="onGoDetail">
+      <text class="pf-menu-icon">📊</text>
+      <text class="pf-menu-label">家长周报</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
+
+    <!-- 家长模式 -->
+    <view class="pf-menu-item" hover-class="item-pressed" bindtap="onParentMode">
+      <text class="pf-menu-icon">🔒</text>
+      <text class="pf-menu-label">家长模式{{parentModeOn ? '（已开启）' : ''}}</text>
       <text class="pf-menu-arrow">›</text>
     </view>
 
@@ -106,59 +113,27 @@
       <text class="pf-menu-label">用户反馈</text>
       <text class="pf-menu-arrow">›</text>
     </view>
+
+    <!-- 系统维护 -->
+    <view class="pf-menu-item" hover-class="item-pressed" data-type="maintenance" bindtap="onGoDetail">
+      <text class="pf-menu-icon">🛠️</text>
+      <text class="pf-menu-label">系统维护</text>
+      <text class="pf-menu-arrow">›</text>
+    </view>
   </view>
 
   <!-- 底部链接 -->
-  <view class="pf-footer-links">《用户协议》 | 《隐私政策》</view>
-
-  <!-- 通用表单弹窗 -->
-  <view wx:if="{{modal.show}}" class="modal-overlay" catchtouchmove="noop" bindtap="onCloseModal">
-    <view class="modal" catchtap="noop">
-      <view class="modal-header">
-        <view class="modal-title">{{modal.title}}</view>
-        <view class="modal-close" bindtap="onCloseModal">✕</view>
-      </view>
-      <view class="modal-body">
-        <view class="form-group">
-          <view class="form-label">名字</view>
-          <input class="form-input" placeholder="输入名字" value="{{modal.name}}" bindinput="onModalName" />
-        </view>
-        <view wx:if="{{modal.withAmount}}" class="form-group">
-          <view class="form-label">{{modal.amountLabel || '金额'}}（元）</view>
-          <input class="form-input" type="digit" placeholder="如 1.5" value="{{modal.amount}}" bindinput="onModalAmount" />
-        </view>
-        <view wx:if="{{modal.withType}}" class="form-group">
-          <view class="form-label">类型</view>
-          <view class="type-picker">
-            <view class="type-option {{modal.type === 'earn' ? 'sel' : ''}}" data-type="earn" bindtap="onModalType">💰 赚钱</view>
-            <view class="type-option {{modal.type === 'penalty' ? 'sel' : ''}}" data-type="penalty" bindtap="onModalType">🔴 扣款</view>
-          </view>
-        </view>
-        <view wx:if="{{modal.withDesc}}" class="form-group">
-          <view class="form-label">描述（可选）</view>
-          <input class="form-input" placeholder="补充说明" value="{{modal.desc}}" bindinput="onModalDesc" />
-        </view>
-        <view wx:if="{{modal.withIcon}}" class="form-group">
-          <view class="form-label">图标</view>
-          <view class="emoji-grid">
-            <view class="emoji-cell {{modal.icon === item ? 'sel' : ''}}" wx:for="{{modal.emojis}}" wx:key="index" data-icon="{{item}}" bindtap="onModalIcon">{{item}}</view>
-          </view>
-        </view>
-        <view wx:if="{{modal.withColor}}" class="form-group">
-          <view class="form-label">颜色</view>
-          <view class="color-grid">
-            <view class="color-cell {{modal.color === item ? 'sel' : ''}}" wx:for="{{modal.colors}}" wx:key="index" style="background: {{item}}" data-color="{{item}}" bindtap="onModalColor"></view>
-          </view>
-        </view>
-      </view>
-      <view class="modal-footer">
-        <view class="btn btn-primary" hover-class="btn-pressed" bindtap="onSaveModal">保存</view>
-      </view>
-    </view>
+  <view class="pf-footer-links">
+    <text class="pf-footer-link" hover-class="pf-footer-link-pressed" data-type="user" bindtap="onOpenAgreement">《用户协议》</text>
+    <text class="pf-footer-sep">|</text>
+    <text class="pf-footer-link" hover-class="pf-footer-link-pressed" data-type="privacy" bindtap="onOpenAgreement">《隐私政策》</text>
   </view>
 
   <view wx:if="{{toast.show}}" class="toast">{{toast.text}}</view>
 
   <!-- 添加成员弹窗（新增/编辑统一走 member-modal 组件） -->
   <member-modal show="{{memberModalShow}}" editId="{{memberModalEditId}}" bind:close="onCloseMemberModal" bind:saved="onMemberSaved" />
+
+  <!-- 家长模式：密码设置/验证弹窗 -->
+  <password-modal show="{{pwdModalShow}}" title="{{pwdModalTitle}}" mode="{{pwdModalMode}}" bind:success="onPwdSuccess" bind:close="onPwdCancel" />
 </view>

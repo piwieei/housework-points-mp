@@ -9,12 +9,52 @@ const ICON_COLORS = [
 // WISH_EMOJIS / REWARD_EMOJIS 已迁移到 components/wish-modal 内部（两页共用）
 
 Page({
+  // 分享：转发家庭群 / 朋友圈
+  onShareAppMessage() {
+    const info = this._shareWishInfo();
+    return {
+      title: info
+        ? `${info.name}的心愿「${info.wish}」还差 ¥${info.gap}，一起打卡帮 TA 实现 🎁`
+        : '孩子的心愿清单，攒零花钱实现它🎁',
+      path: '/pages/home/index?from=share',
+    };
+  },
+  onShareTimeline() {
+    const info = this._shareWishInfo();
+    return {
+      title: info
+        ? `家务打卡小达人｜${info.name}的心愿：${info.wish}`
+        : '家务打卡小达人｜孩子的心愿清单',
+    };
+  },
+
+  // 分享文案用的心愿数据（取选中成员最接近达成的心愿）
+  _shareWishInfo() {
+    try {
+      const id = Store.getSelectedMemberId() || (Store.getMembers()[0] || {}).id;
+      if (!id) return null;
+      const member = Store.getMembers().find(m => m.id === id);
+      const balance = Store.getMemberBalance(id);
+      const list = Store.getWishesByMember(id)
+        .filter(w => w.targetAmount > balance)
+        .sort((a, b) => (a.targetAmount - balance) - (b.targetAmount - balance));
+      if (!member || list.length === 0) return null;
+      return {
+        name: member.name,
+        wish: list[0].name,
+        gap: Store.fmt(list[0].targetAmount - balance),
+      };
+    } catch (e) {
+      return null;
+    }
+  },
+
   data: {
     memberId: '',
     members: [],
     selectedMemberId: '',
     memberModalShow: false,
-    balance: '0.0',
+    balance: '0',
     wishes: [],
     rewards: [],
     achievedWishes: [],
@@ -24,6 +64,9 @@ Page({
     // 兑换成功反馈
     redeemBubbles: [],
     confetti: { show: false, pieces: [] },
+    // 家长模式：敏感操作守卫弹窗（心愿/奖品增删改）
+    pwdModalShow: false,
+    pwdModalTitle: '家长验证',
   },
 
   onShow() {
@@ -44,7 +87,7 @@ Page({
         avatarFile: m.avatarFile || '',
         name: m.name,
         color: m.color,
-        balance: Store.getMemberBalance(m.id).toFixed(1),
+        balance: Store.fmt(Store.getMemberBalance(m.id)),
       })),
       selectedMemberId: sel,
     });
@@ -88,15 +131,16 @@ Page({
 
     // 心愿大卡（未达成）
     const wishList = wishes.filter(w => !achievedIds.has(w.id)).map(w => {
-      const saved = Math.min(balance, w.targetAmount);
+      // 余额为负时"已存"按 0 展示（不显示负数）
+      const saved = Math.max(0, Math.min(balance, w.targetAmount));
       const pct = Math.round((saved / w.targetAmount) * 100);
       return {
         id: w.id,
         icon: w.icon,
         name: w.name,
         description: w.description,
-        target: w.targetAmount.toFixed(1),
-        saved: saved.toFixed(1),
+        target: Store.fmt(w.targetAmount),
+        saved: Store.fmt(saved),
         pct,
         achievable: balance >= w.targetAmount,
       };
@@ -108,7 +152,7 @@ Page({
       icon: r.icon,
       name: r.name,
       description: r.description,
-      amount: r.amount.toFixed(0),
+      amount: Store.fmt(r.amount),
       iconBg: ICON_COLORS[i % ICON_COLORS.length],
       affordable: balance >= r.amount,
     }));
@@ -120,14 +164,14 @@ Page({
         id: a.id,
         icon: a.wishIcon,
         name: a.wishName,
-        amount: a.amount.toFixed(1),
+        amount: Store.fmt(a.amount),
         dateLabel: `${d.getMonth() + 1}/${d.getDate()}`,
       };
     });
 
     this.setData({
       memberId,
-      balance: balance.toFixed(1),
+      balance: Store.fmt(balance),
       wishes: wishList,
       rewards,
       achievedWishes,
@@ -150,7 +194,22 @@ Page({
     const memberId = this.data.memberId;
     const wish = Store.getWish(wishId);
     if (!wish) return;
-    const result = Store.achieveWish({ memberId, wishId });
+    // 心愿达成扣整个心愿金额：二次确认防误触（绿色确认钮，正面语义）
+    wx.showModal({
+      title: '确认达成心愿',
+      content: `达成「${wish.name}」将扣除 ¥${Number(wish.targetAmount).toFixed(1)}，确定吗？`,
+      confirmText: '确认达成',
+      confirmColor: '#16A34A',
+      cancelText: '再想想',
+      success: (res) => {
+        if (res.confirm) this.doAchieveWish(wish);
+      },
+    });
+  },
+
+  doAchieveWish(wish) {
+    const memberId = this.data.memberId;
+    const result = Store.achieveWish({ memberId, wishId: wish.id });
     if (result.error) {
       this.showToast(result.error);
       return;
@@ -168,8 +227,22 @@ Page({
     const rewardId = e.currentTarget.dataset.rewardId;
     const reward = Store.getReward(rewardId);
     if (!reward) return;
+    // 兑换扣余额：二次确认防误触（红色确认钮）
+    wx.showModal({
+      title: '确认兑换',
+      content: `兑换「${reward.name}」将扣除 ¥${Number(reward.amount).toFixed(1)}，确定吗？`,
+      confirmText: '确认兑换',
+      confirmColor: '#DC2626',
+      cancelText: '再想想',
+      success: (res) => {
+        if (res.confirm) this.doRedeem(reward);
+      },
+    });
+  },
+
+  doRedeem(reward) {
     const memberId = this.data.memberId;
-    const result = Store.addRedemption({ memberId, rewardId });
+    const result = Store.addRedemption({ memberId, rewardId: reward.id });
     if (result.error) {
       this.showToast(result.error || '兑换失败');
       return;
@@ -244,30 +317,27 @@ Page({
   checkAchievements() {
     const newly = Store.checkAchievements(this.data.memberId);
     if (newly && newly.length > 0) {
-      this.showToast(`🏅 解锁成就：${newly[newly.length - 1].name}`);
+      const ach = newly[newly.length - 1];
+      this.showToast(ach.reward ? `🏅 解锁成就：${ach.name} +¥${ach.reward}` : `🏅 解锁成就：${ach.name}`);
     }
   },
 
   // ==================== 心愿/奖励 增删改 ====================
+  // 心愿与奖励的金额决定孩子能兑换什么，增删改需家长验证（未设密码直接放行）
   // openModal 已废弃：心愿/奖励弹窗统一由 wish-modal 公共组件处理（见 wishModal + onWishModal*）
 
-  onCloseModal() {
-    this.setData({ 'modal.show': false });
-  },
-
-  onModalName(e) { this.setData({ 'modal.name': e.detail.value }); },
-  onModalAmount(e) { this.setData({ 'modal.amount': e.detail.value }); },
-  onModalDesc(e) { this.setData({ 'modal.desc': e.detail.value }); },
-  onModalIcon(e) { this.setData({ 'modal.icon': e.currentTarget.dataset.icon }); },
-
   onAddWish() {
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': '' });
+    });
   },
 
   onEditWish(e) {
     const id = e.currentTarget.dataset.wishId;
     if (!Store.getWish(id)) return;
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'wish', 'wishModal.editId': id });
+    });
   },
 
   onDeleteWish(e) {
@@ -275,26 +345,32 @@ Page({
     const w = Store.getWish(id);
     wx.showModal({
       title: '删除心愿',
-      content: `确定删除「${w ? w.name : ''}」？相关达成记录也会删除。`,
+      content: `确定删除「${w ? w.name : ''}」？历史达成记录将保留，已扣余额不退回。`,
       confirmText: '删除',
       confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteWish(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteWish(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
 
   onAddReward() {
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': '' });
+    });
   },
 
   onEditReward(e) {
     const id = e.currentTarget.dataset.rewardId;
     if (!Store.getReward(id)) return;
-    this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
+    this.guardSensitive(() => {
+      this.setData({ 'wishModal.show': true, 'wishModal.mode': 'reward', 'wishModal.editId': id });
+    });
   },
 
   onDeleteReward(e) {
@@ -307,9 +383,11 @@ Page({
       confirmColor: '#DC2626',
       success: (res) => {
         if (!res.confirm) return;
-        Store.deleteReward(id);
-        this.showToast('已删除');
-        this.render();
+        this.guardSensitive(() => {
+          Store.deleteReward(id);
+          this.showToast('已删除');
+          this.render();
+        });
       },
     });
   },
@@ -323,13 +401,36 @@ Page({
     this.render();
   },
 
-  // 兼容旧调用：onSaveModal 仍保留为空方法（防止有遗漏引用）
-  onSaveModal() { this.setData({ 'wishModal.show': false }); },
-
   showToast(text) {
     this.setData({ toast: { show: true, text } });
     if (this._t) clearTimeout(this._t);
     this._t = setTimeout(() => this.setData({ 'toast.show': false }), 2200);
+  },
+
+  // ==================== 家长模式守卫 ====================
+  // 已开启家长模式时，敏感操作先弹密码验证；未开启直接放行
+
+  guardSensitive(cb) {
+    if (!Store.hasParentPassword()) {
+      cb();
+      return;
+    }
+    this._pendingAction = cb;
+    this.setData({ pwdModalShow: true, pwdModalTitle: '家长验证' });
+  },
+
+  onPwdSuccess() {
+    this.setData({ pwdModalShow: false });
+    if (this._pendingAction) {
+      const fn = this._pendingAction;
+      this._pendingAction = null;
+      fn();
+    }
+  },
+
+  onPwdCancel() {
+    this.setData({ pwdModalShow: false });
+    this._pendingAction = null;
   },
 
   noop() {},

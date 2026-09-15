@@ -1,0 +1,94 @@
+/* 协议与条款页：neo-brutalism 白卡 + 黑边 + 硬阴影 */
+
+.agreement-page {
+  min-height: 100vh;
+  box-sizing: border-box;
+  padding: 16px 16px 32px;
+}
+
+/* 顶部 Tab 药丸 */
+.ag-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.ag-tab {
+  flex: 1;
+  height: 44px;
+  line-height: 40px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 800;
+  color: #1A1A1A;
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #1A1A1A;
+  transition: all 0.15s ease;
+}
+
+.ag-tab.active {
+  background: #FFC93C;
+  box-shadow: 3px 3px 0 #1A1A1A;
+}
+
+.ag-tab:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #1A1A1A;
+}
+
+/* 内容卡片 */
+.ag-body {
+  height: calc(100vh - 120px);
+}
+
+.ag-card {
+  background: #FFFFFF;
+  border: 2px solid #1A1A1A;
+  border-radius: 16px;
+  box-shadow: 4px 4px 0 #1A1A1A;
+  padding: 20px 18px 24px;
+  box-sizing: border-box;
+}
+
+.ag-title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #1A1A1A;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.ag-meta {
+  font-size: 11px;
+  font-weight: 600;
+  color: #1A1A1A;
+  opacity: 0.55;
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.ag-h {
+  font-size: 15px;
+  font-weight: 900;
+  color: #1A1A1A;
+  margin: 16px 0 6px;
+}
+
+.ag-h:first-of-type {
+  margin-top: 4px;
+}
+
+.ag-p {
+  font-size: 13px;
+  line-height: 1.75;
+  color: #1A1A1A;
+  opacity: 0.85;
+  margin-bottom: 6px;
+  text-align: justify;
+}
+
+.ag-bottom-space {
+  height: 24px;
+}
